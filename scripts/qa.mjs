@@ -47,6 +47,7 @@ for (const file of pages) {
     [/failure-and-invention-are-inseparable-twins/, /notebook/i], // Andy's own 2025 text
     [/the-b-in-b-player-stands-for-busy\/|sales-leadership\//, /every Friday/i], // the weekly one-page habit, not a publishing cadence
     [/^dist\/meddpicc\//, /sales methodology|qualification framework/i], // the question people ask, answered on the page
+    [/^dist\/posts\//, /.*/], // Andy's LinkedIn posts, kept in his own words
   ];
   for (const [re, label] of banned) {
     const m = copy.match(re);

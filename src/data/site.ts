@@ -20,6 +20,7 @@ export const SITE = {
   },
   nav: [
     ['Maxims', '/maxims/'],
+    ['Posts', '/posts/'],
     ['MEDDPICC', '/meddpicc/'],
     ['Speaking', '/speaking/'],
     ['Book', '/book/'],

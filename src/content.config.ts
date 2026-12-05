@@ -99,4 +99,22 @@ const pages = defineCollection({
   }),
 });
 
-export const collections = { journal, hubs, glossary, frameworks, landing, pages };
+// LinkedIn posts, imported by scripts/linkedin-import.mjs. The body is Andy's post, lightly cleaned.
+const posts = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/posts' }),
+  schema: z.object({
+    title: z.string(),
+    slug: z.string(),
+    date: z.coerce.date(),
+    pillar: z.enum(['sales', 'founder', 'human']),
+    format: z.enum(['text', 'video', 'image', 'document', 'article']).default('text'),
+    linkedin_id: z.string(),
+    linkedin_url: z.string().url(),
+    reactions: z.number().default(0),
+    comments: z.number().default(0),
+    featured: z.boolean().default(false),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { journal, hubs, glossary, frameworks, landing, pages, posts };

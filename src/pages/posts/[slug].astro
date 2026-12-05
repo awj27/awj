@@ -1,0 +1,146 @@
+---
+import { getCollection, render } from 'astro:content';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import SubscribeForm from '../../components/v2/SubscribeForm.astro';
+import { pillarLabel } from '../../data/notebook-pages';
+import { SITE } from '../../data/site';
+import { formatDate } from '../../lib/maxims';
+import { postHref, byDateDesc, formatNote, postExcerpt, type Post } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', (p) => !p.data.draft);
+  return posts.map((post) => ({ params: { slug: post.data.slug }, props: { post } }));
+}
+
+const { post } = Astro.props as { post: Post };
+const { Content } = await render(post);
+const url = `${SITE.url}${postHref(post)}`;
+const description = postExcerpt(post.body ?? '', 155) || post.data.title;
+const note = formatNote[post.data.format];
+
+const others = (await getCollection('posts', (p) => !p.data.draft && p.id !== post.id)).sort(byDateDesc);
+const more = [...others.filter((p) => p.data.pillar === post.data.pillar), ...others.filter((p) => p.data.pillar !== post.data.pillar)].slice(0, 3);
+
+const posting = {
+  '@type': 'SocialMediaPosting',
+  '@id': `${url}#post`,
+  headline: post.data.title,
+  description,
+  datePublished: post.data.date.toISOString(),
+  author: { '@id': `${SITE.url}/#andy` },
+  publisher: { '@id': `${SITE.url}/#org` },
+  mainEntityOfPage: url,
+  sameAs: post.data.linkedin_url,
+  articleSection: pillarLabel[post.data.pillar],
+  inLanguage: 'en',
+  isPartOf: { '@id': `${SITE.url}/#website` },
+};
+---
+<SiteLayout
+  title={`${post.data.title} | Andy Whyte`}
+  description={description}
+  ogType="article"
+  pageType="post"
+  pillar={post.data.pillar}
+  schema={[posting]}
+  breadcrumbs={[{ name: 'Posts', href: '/posts/' }, { name: formatDate(post.data.date), href: postHref(post) }]}
+>
+  <article class="post">
+    <header class="post__head nb-shell">
+      <p class="post__meta nb-meta">
+        <span>From LinkedIn</span>
+        <span aria-hidden="true">·</span>
+        <a class={`nb-pill nb-pill--${post.data.pillar}`} href="/posts/">{pillarLabel[post.data.pillar]}</a>
+        <span aria-hidden="true">·</span>
+        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+      </p>
+      <h1 class="post__title">{post.data.title}</h1>
+    </header>
+
+    <div class="post__body nb-shell">
+      <div class="nb-prose">
+        <Content />
+        {note && <p class="post__note"><a href={post.data.linkedin_url} rel="noopener" target="_blank">{note} &rarr;</a></p>}
+      </div>
+
+      <aside class="post__side">
+        <div class="side-card">
+          <p class="nb-eyebrow">Join the conversation</p>
+          <a class="side-link" href={post.data.linkedin_url} rel="noopener" target="_blank">See the comments on LinkedIn &rarr;</a>
+          <p class="nb-meta">Originally posted {formatDate(post.data.date)}.</p>
+        </div>
+        <div class="side-card">
+          <p class="nb-eyebrow">Keep reading</p>
+          <a class="side-link" href="/posts/">All posts &rarr;</a>
+          <a class="side-link" href="/maxims/">The Maxims &rarr;</a>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="post__foot nb-shell">
+      <div class="author">
+        <img class="author__photo" src="/media/portrait/andy-portrait.jpg" alt="" loading="lazy" width="128" height="128" />
+        <div>
+          <p class="author__name"><a href="/about/">Andy Whyte</a></p>
+          <p class="nb-meta">Founder and CEO of MEDDICC. Author of the best-selling book MEDDICC. Twenty years in sales.</p>
+        </div>
+      </div>
+    </footer>
+  </article>
+
+  <section class="nb-section nb-section--tint">
+    <div class="nb-shell">
+      <div class="nb-section-head">
+        <p class="nb-eyebrow">More posts</p>
+        <h2>Keep scrolling. Without the feed.</h2>
+      </div>
+      <div class="nb-grid nb-grid--3">
+        {more.map((p) => (
+          <a class="more-card" href={postHref(p)}>
+            <p class="nb-meta">{formatDate(p.data.date)} · {pillarLabel[p.data.pillar]}</p>
+            <h3>{p.data.title}</h3>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="nb-section">
+    <div class="nb-shell post__sub">
+      <div class="nb-stack">
+        <p class="nb-eyebrow">The journal</p>
+        <h2>New Maxims, as they are written.</h2>
+        <p class="nb-lede">No schedule promised. When a page gets filled in, you get the Maxim.</p>
+      </div>
+      <SubscribeForm source="post" compact />
+    </div>
+  </section>
+</SiteLayout>
+
+<style>
+  .post { padding-top: clamp(24px, 4vw, 56px); }
+  .post__head { display: flex; flex-direction: column; gap: 18px; max-width: calc(66ch + 360px); }
+  .post__meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .post__meta a.nb-pill { text-decoration: none; }
+  .post__title { font-size: clamp(28px, 3.6vw, 44px); max-width: 24ch; }
+
+  .post__body { display: grid; grid-template-columns: minmax(0, 66ch) 280px; gap: clamp(32px, 5vw, 80px); justify-content: center; margin-top: clamp(28px, 4vw, 48px); }
+  .post__note { margin-top: 1.6em; font-size: .92em; }
+  .post__note a { font-weight: 600; }
+  .post__side { display: flex; flex-direction: column; gap: 20px; }
+  .side-card { display: flex; flex-direction: column; gap: 10px; padding: 18px; border: 1px solid var(--nb-line); border-radius: var(--radius-ui); background: #fff; }
+  .side-link { font-weight: 600; text-decoration: none; }
+  .side-link:hover { text-decoration: underline; }
+  @media (max-width: 900px) { .post__body { grid-template-columns: minmax(0, 1fr); } .post__side { flex-direction: row; flex-wrap: wrap; } .side-card { flex: 1 1 260px; } }
+
+  .post__foot { margin-top: clamp(40px, 5vw, 64px); display: flex; justify-content: center; }
+  .author { display: flex; gap: 18px; align-items: center; max-width: calc(66ch + 360px); padding-top: 28px; border-top: 1px solid var(--nb-line); width: 100%; }
+  .author__photo { width: 64px; height: 64px; border-radius: 999px; object-fit: cover; flex: none; }
+  .author__name { font-weight: 600; }
+  .author__name a { text-decoration: none; color: inherit; }
+
+  .more-card { text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px; padding: 22px; border: 1px solid var(--nb-line); border-radius: var(--radius-ui); background: #fff; }
+  .more-card h3 { font-size: 19px; line-height: 1.25; }
+  .post__sub { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 64px); align-items: center; }
+  @media (max-width: 800px) { .post__sub { grid-template-columns: 1fr; } }
+</style>

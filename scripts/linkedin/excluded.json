@@ -1,0 +1,370 @@
+{
+  "excluded": [
+    {
+      "id": "LNPO_S7414312906936500225",
+      "date": "2026-01-06",
+      "reason": "promo, event plug, hiring ad or time-bound call to action",
+      "first_line": "I’m handing over the keys to a $1M+ business unit. I need a driver."
+    },
+    {
+      "id": "LNPO_S7418964080490770432",
+      "date": "2026-01-19",
+      "reason": "not an original post (reshare, shared clip or someone else's quote)",
+      "first_line": "Most \"Value Consulting\" ends the moment the slide deck is sent. "
+    },
+    {
+      "id": "LNPO_U7424403229641428992",
+      "date": "2026-02-03",
+      "reason": "promo, event plug, hiring ad or time-bound call to action",
+      "first_line": "That feeling when the win announcement hits for the deal that slipped 5 times and needed C"
+    },
+    {
+      "id": "LNPO_U7430628453701545999",
+      "date": "2026-02-20",
+      "reason": "not an original post (reshare, shared clip or someone else's quote)",
+      "first_line": "One of our guiding principles at MEDDICC is 'Humor.' "
+    },
+    {
+      "id": "LNPO_U7433870200267063296",
+      "date": "2026-03-01",
+      "reason": "meaning lives in the video or image, not the text",
+      "first_line": "Studio vibes from Producer Ali 😌."
+    },
+    {
+      "id": "LNPO_U7443296016839262208",
+      "date": "2026-03-27",
+      "reason": "meaning lives in the video or image, not the text",
+      "first_line": "IYKYK"
+    },
+    {
+      "id": "LNPO_U7444374610923581440",
+      "date": "2026-03-30",
+      "reason": "promo, event plug, hiring ad or time-bound call to action",
+      "first_line": "We went from zero help with recruitment to working with the best in the business."
+    },
+    {
+      "id": "LNPO_U7445022896474750976",
+      "date": "2026-04-01",
+      "reason": "meaning lives in the video or image, not the text",
+      "first_line": "Not quite the TV News coverage I wanted for MEDDICC."
+    },
+    {
+      "id": "LNPO_U7449436357720162304",
+      "date": "2026-04-13",
+      "reason": "promo, event plug, hiring ad or time-bound call to action",
+      "first_line": "3 days til MEDDICC Live: Value Pyramid!"
+    },
+    {
+      "id": "LNPO_U7450142830104293376",
+      "date": "2026-04-15",
+      "reason": "promo, event plug, hiring ad or time-bound call to action",
+      "first_line": "24 hours to go! "
+    },
+    {
+      "id": "LNPO_U7460675262830178304",
+      "date": "2026-05-14",
+      "reason": "promo, event plug, hiring ad or time-bound call to action",
+      "first_line": "This might be the most ridiculous thing I've ever done 😂..."
+    },
+    {
+      "id": "LNPO_U7462107077499359232",
+      "date": "2026-05-18",
+      "reason": "meaning lives in the video or image, not the text",
+      "first_line": "SEs (Sales Engineers) are a money cheat for your deals 💸."
+    },
+    {
+      "id": "LNPO_U7462499853437284352",
+      "date": "2026-05-19",
+      "reason": "meaning lives in the video or image, not the text",
+      "first_line": "One of the most common bits of bad sales advice I see is to lie."
+    },
+    {
+      "id": "LNPO_U7463572136708784128",
+      "date": "2026-05-22",
+      "reason": "meaning lives in the video or image, not the text",
+      "first_line": "A real Champion be like: "
+    },
+    {
+      "id": "LNPO_U7464953735215992835",
+      "date": "2026-05-26",
+      "reason": "sponsorship news",
+      "first_line": "Growing up, the family business was Formula 1."
+    },
+    {
+      "id": "LNPO_S7465050323641036800",
+      "date": "2026-05-26",
+      "reason": "meaning lives in the video or image, not the text",
+      "first_line": "\"AI will replace your SDRs\""
+    },
+    {
+      "id": "LNPO_U7465728060177227776",
+      "date": "2026-05-28",
+      "reason": "duplicate of another post",
+      "first_line": "Nobody Regrets Qualifying Out."
+    },
+    {
+      "id": "LNPO_U7466096188866494464",
+      "date": "2026-05-29",
+      "reason": "promo, event plug, hiring ad or time-bound call to action",
+      "first_line": "Just for the LOLs 😂"
+    },
+    {
+      "id": "LNPO_U7467582057704112130",
+      "date": "2026-06-02",
+      "reason": "duplicate of another post",
+      "first_line": "The best salespeople talk about their deals very different to how the worst salespeople do"
+    },
+    {
+      "id": "LNPO_U7468289341962792960",
+      "date": "2026-06-04",
+      "reason": "promo, event plug, hiring ad or time-bound call to action",
+      "first_line": "Us: \"Let's go all in on the The Three Whys promo vid.\""
+    },
+    {
+      "id": "LNPO_U7468623600678391808",
+      "date": "2026-06-05",
+      "reason": "promo, event plug, hiring ad or time-bound call to action",
+      "first_line": "Arguably the world’s most sold-to man, and my good friend Mark Leach, joined me in the stu"
+    },
+    {
+      "id": "LNPO_U7470090073250828288",
+      "date": "2026-06-09",
+      "reason": "duplicate of another post",
+      "first_line": "Get the Value Pyramid wrong, and these terrible things will happen 😱:"
+    },
+    {
+      "id": "LNPO_U7470436580755869696",
+      "date": "2026-06-10",
+      "reason": "promo, event plug, hiring ad or time-bound call to action",
+      "first_line": "Who did it better?"
+    },
+    {
+      "id": "LNPO_U7473088742162046976",
+      "date": "2026-06-17",
+      "reason": "meaning lives in the video or image, not the text",
+      "first_line": "Today was a long day, but something much more important puts everything into perspective:"
+    },
+    {
+      "id": "LNPO_U7473356166119530496",
+      "date": "2026-06-18",
+      "reason": "meaning lives in the video or image, not the text",
+      "first_line": "💩"
+    },
+    {
+      "id": "LNPO_U7473733510013362177",
+      "date": "2026-06-19",
+      "reason": "meaning lives in the video or image, not the text",
+      "first_line": "We all know that one rep 😂"
+    },
+    {
+      "id": "LNPO_U7474054760824971264",
+      "date": "2026-06-20",
+      "reason": "meaning lives in the video or image, not the text",
+      "first_line": "Sorry Pim!!! 😱"
+    },
+    {
+      "id": "LNPO_U7475580763514580993",
+      "date": "2026-06-24",
+      "reason": "meaning lives in the video or image, not the text",
+      "first_line": "📱 > ⏱️ > 🏃‍♂️ > 📸 > 🤦‍♂️  TIMER WENT OFF TOO SOON! "
+    },
+    {
+      "id": "LNPO_U7481308969618157568",
+      "date": "2026-07-10",
+      "reason": "meaning lives in the video or image, not the text",
+      "first_line": "Comment 'discovery' and I'll DM you a PDF of useless discovery questions 🤪."
+    },
+    {
+      "id": "LNPO_U7481603999360610305",
+      "date": "2026-07-11",
+      "reason": "meaning lives in the video or image, not the text",
+      "first_line": "Our Admin is a menace on studio days 🙃"
+    },
+    {
+      "id": "LNPO_U7483179408703340544",
+      "date": "2026-07-15",
+      "reason": "meaning lives in the video or image, not the text",
+      "first_line": "🏴󠁧󠁢󠁥󠁮󠁧󠁿 🏴󠁧󠁢󠁥󠁮󠁧󠁿 🏴󠁧󠁢󠁥󠁮󠁧󠁿 🏴󠁧󠁢󠁥󠁮󠁧󠁿 🏴󠁧󠁢󠁥󠁮󠁧󠁿 🏴󠁧󠁢󠁥󠁮󠁧󠁿"
+    },
+    {
+      "id": "LNPO_U7484933822543970305",
+      "date": "2026-07-20",
+      "reason": "meaning lives in the video or image, not the text",
+      "first_line": "The difference between A-Players and B-Players in discovery:"
+    },
+    {
+      "id": "LNPO_U7485283169370464256",
+      "date": "2026-07-21",
+      "reason": "meaning lives in the video or image, not the text",
+      "first_line": "Faking your own death on LinkedIn for clicks? "
+    },
+    {
+      "id": "LNPO_U7485717142840102913",
+      "date": "2026-07-22",
+      "reason": "meaning lives in the video or image, not the text",
+      "first_line": "🤝 ✍️ 🥂 🥹"
+    },
+    {
+      "id": "LNPO_U7488920051568418816",
+      "date": "2026-07-31",
+      "reason": "appeal about a third party's health",
+      "first_line": "A friend of mine is losing his wife to terminal breast cancer."
+    },
+    {
+      "id": "LNPO_U7491101292858155008",
+      "date": "2026-08-06",
+      "reason": "appeal about a third party's health",
+      "first_line": "MURPH Challenge? Completed it, mate ✅"
+    },
+    {
+      "id": "LNPO_U7491483601826664450",
+      "date": "2026-08-07",
+      "reason": "meaning lives in the video or image, not the text",
+      "first_line": "Me trying to be the sort of person whose posts get 4,000 likes."
+    },
+    {
+      "id": "LNPO_U7497656697763696640",
+      "date": "2026-08-24",
+      "reason": "sponsorship news",
+      "first_line": "HUGE congratulations to Flynt Schuring for winning the 2026 Porsche Mobil1 SuperCup Champi"
+    },
+    {
+      "id": "LNPO_U7502309739121364992",
+      "date": "2026-09-07",
+      "reason": "meaning lives in the video or image, not the text",
+      "first_line": "The SDR role is a marketing role, not sales... "
+    },
+    {
+      "id": "LNPO_U7502997301343367169",
+      "date": "2026-09-08",
+      "reason": "meaning lives in the video or image, not the text",
+      "first_line": "A hill I'll die on:"
+    },
+    {
+      "id": "LNPO_U7504148502168563713",
+      "date": "2026-09-11",
+      "reason": "meaning lives in the video or image, not the text",
+      "first_line": "My biggest frustration with LinkedIn 👇"
+    },
+    {
+      "id": "LNPO_U7505273852361527297",
+      "date": "2026-09-14",
+      "reason": "meaning lives in the video or image, not the text",
+      "first_line": "Nobody Regrets Qualifying Out 👇"
+    },
+    {
+      "id": "LNPO_S7506038897668407296",
+      "date": "2026-09-16",
+      "reason": "not an original post (reshare, shared clip or someone else's quote)",
+      "first_line": "👏 Nobody 👏 Regrets 👏 Qualifying 👏 Out! 👏"
+    },
+    {
+      "id": "LNPO_U7508149364557635584",
+      "date": "2026-09-22",
+      "reason": "sponsorship news",
+      "first_line": "Pim and I had an incredible opportunity to support Flynt Schuring at the Hungarian Grand P"
+    },
+    {
+      "id": "LNPO_S7515725006023081984",
+      "date": "2026-10-13",
+      "reason": "promo, event plug, hiring ad or time-bound call to action",
+      "first_line": "🇺🇸 MEDDPICC Trademark update 🇫🇷 - and IMPORTANT REQUEST:"
+    },
+    {
+      "id": "LNPO_U7524439962944073728",
+      "date": "2026-11-06",
+      "reason": "political commentary",
+      "first_line": "Feels like a pretty good week for the American Dream! 🇺🇸"
+    },
+    {
+      "id": "LNPO_A7525317319544422401",
+      "date": "2026-11-08",
+      "reason": "meaning lives in the video or image, not the text",
+      "first_line": "Don Draper must have been on the Porsche account 😂."
+    },
+    {
+      "id": "LNPO_S7525649116488515584",
+      "date": "2026-11-09",
+      "reason": "meaning lives in the video or image, not the text",
+      "first_line": "Consistency:"
+    },
+    {
+      "id": "LNPO_S7526329545793388544",
+      "date": "2026-11-11",
+      "reason": "not an original post (reshare, shared clip or someone else's quote)",
+      "first_line": "\"The electric light did not come from the continuous improvement of candles.\""
+    },
+    {
+      "id": "LNPO_S7526689868694061056",
+      "date": "2026-11-12",
+      "reason": "meaning lives in the video or image, not the text",
+      "first_line": "Steve Jobs"
+    },
+    {
+      "id": "LNPO_U7526992725137801216",
+      "date": "2026-11-13",
+      "reason": "meaning lives in the video or image, not the text",
+      "first_line": "Self-proclaimed LinkedIn sales gurus be like... 🙄"
+    },
+    {
+      "id": "LNPO_U7527032420789829633",
+      "date": "2026-11-13",
+      "reason": "duplicate of another post",
+      "first_line": "You can't coach a lagging indicator."
+    },
+    {
+      "id": "LNPO_S7527823099241734146",
+      "date": "2026-11-15",
+      "reason": "meaning lives in the video or image, not the text",
+      "first_line": "Salespeople, please stop with these kinds of emails/DMs..."
+    },
+    {
+      "id": "LNPO_S7531372197802749952",
+      "date": "2026-11-25",
+      "reason": "duplicate of another post",
+      "first_line": "This is cool!"
+    },
+    {
+      "id": "LNPO_U7532083530722627585",
+      "date": "2026-11-27",
+      "reason": "meaning lives in the video or image, not the text",
+      "first_line": "Absolutely, under no circumstance whatsoever is anybody allowed to mention the shorts."
+    },
+    {
+      "id": "LNPO_U7532172605483700225",
+      "date": "2026-11-27",
+      "reason": "meaning lives in the video or image, not the text",
+      "first_line": "Creativity 😁"
+    },
+    {
+      "id": "LNPO_U7533123259647692802",
+      "date": "2026-11-30",
+      "reason": "promo, event plug, hiring ad or time-bound call to action",
+      "first_line": "Version 3 of the MEDDPICC Masterclass is live."
+    },
+    {
+      "id": "LNPO_U7533848173534949376",
+      "date": "2026-12-02",
+      "reason": "promo, event plug, hiring ad or time-bound call to action",
+      "first_line": "After over three years of ideation, six months of writing, and two months of filming, V3 o"
+    },
+    {
+      "id": "LNPO_S7533940661147074560",
+      "date": "2026-12-02",
+      "reason": "promo, event plug, hiring ad or time-bound call to action",
+      "first_line": "📢 Calling AEs 📢"
+    },
+    {
+      "id": "LNPO_U7534572825144221696",
+      "date": "2026-12-04",
+      "reason": "meaning lives in the video or image, not the text",
+      "first_line": "Studio days are serious days.."
+    },
+    {
+      "id": "LNPO_U7534616875578605568",
+      "date": "2026-12-04",
+      "reason": "promo, event plug, hiring ad or time-bound call to action",
+      "first_line": "Two truths and a lie...!"
+    }
+  ]
+}

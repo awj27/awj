@@ -1,0 +1,95 @@
+---
+import { getCollection } from 'astro:content';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { pillarLabel } from '../../data/notebook-pages';
+import { SITE } from '../../data/site';
+import { formatDate } from '../../lib/maxims';
+import { postHref, byDateDesc, postExcerpt } from '../../lib/posts';
+
+const posts = (await getCollection('posts', (p) => !p.data.draft)).sort(byDateDesc);
+
+const collection = {
+  '@type': 'CollectionPage',
+  '@id': `${SITE.url}/posts/#page`,
+  url: `${SITE.url}/posts/`,
+  name: 'Posts by Andy Whyte',
+  description: 'Andy Whyte\'s LinkedIn posts on sales, founding and being human, in one place.',
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: posts.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.data.title, url: `${SITE.url}${postHref(p)}` })),
+  },
+};
+---
+<SiteLayout
+  title="Posts: Andy Whyte on sales, founding and being human"
+  description="Every LinkedIn post from Andy Whyte worth keeping, in one place. Short takes on MEDDPICC, deals, sales leadership, running a bootstrapped company and being human."
+  pageType="posts-list"
+  schema={[collection]}
+  breadcrumbs={[{ name: 'Posts', href: '/posts/' }]}
+>
+  <section class="nb-page-head">
+    <div class="nb-shell nb-page-head__in">
+      <p class="nb-eyebrow">From LinkedIn</p>
+      <h1>The posts. Short takes, kept in one place.</h1>
+      <p class="nb-lede">What I post on LinkedIn, without the feed. Filter by pillar, or start with the ones that landed hardest.</p>
+      <div class="filters" role="group" aria-label="Filter posts">
+        <button type="button" class="nb-pill is-on" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" class="nb-pill" data-filter="featured" aria-pressed="false">Most read</button>
+        {(['sales', 'founder', 'human'] as const).map((p) => (
+          <button type="button" class={`nb-pill nb-pill--${p}`} data-filter={p} aria-pressed="false">{pillarLabel[p]}</button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="nb-section" style="padding-top:0">
+    <div class="nb-shell">
+      <ol class="feed" data-feed>
+        {posts.map((p) => (
+          <li class="feed__item" data-pillar={p.data.pillar} data-featured={String(p.data.featured)}>
+            <a class="feed__card" href={postHref(p)}>
+              <p class="feed__meta nb-meta">
+                <time datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time>
+                <span class={`nb-pill nb-pill--${p.data.pillar}`}>{pillarLabel[p.data.pillar]}</span>
+                {p.data.featured && <span class="nb-pill feed__hot">Most read</span>}
+              </p>
+              <h2 class="feed__title">{p.data.title}</h2>
+              <p class="feed__excerpt">{postExcerpt(p.body ?? '', 200)}</p>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</SiteLayout>
+
+<script>
+  function wire() {
+    const feed = document.querySelector<HTMLElement>('[data-feed]');
+    if (!feed || feed.dataset.ready) return;
+    feed.dataset.ready = '1';
+    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+    buttons.forEach((b) => b.addEventListener('click', () => {
+      const f = b.dataset.filter!;
+      buttons.forEach((x) => { x.classList.toggle('is-on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+      feed.querySelectorAll<HTMLElement>('.feed__item').forEach((item) => {
+        item.hidden = f === 'all' ? false : f === 'featured' ? item.dataset.featured !== 'true' : item.dataset.pillar !== f;
+      });
+    }));
+  }
+  document.addEventListener('astro:page-load', wire);
+</script>
+
+<style>
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .filters .nb-pill { cursor: pointer; font: inherit; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+  .filters .nb-pill.is-on { background: var(--nb-text); color: #fff; border-color: var(--nb-text); }
+  .feed { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: clamp(16px, 2.4vw, 28px); }
+  .feed__item[hidden] { display: none; }
+  .feed__card { height: 100%; display: flex; flex-direction: column; gap: 12px; padding: 22px; border: 1px solid var(--nb-line); border-radius: var(--radius-ui); background: #fff; text-decoration: none; color: inherit; transition: transform .2s var(--ease-out), box-shadow .2s var(--ease-out); }
+  .feed__card:hover { transform: translateY(-3px); box-shadow: var(--shadow-page); }
+  .feed__meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .feed__hot { background: color-mix(in srgb, var(--nb-yellow) 55%, #fff); border-color: var(--nb-yellow); color: var(--nb-text); }
+  .feed__title { font-size: clamp(18px, 1.5vw, 21px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
+  .feed__excerpt { color: var(--nb-text-2); font-size: 15px; line-height: 1.5; }
+</style>
