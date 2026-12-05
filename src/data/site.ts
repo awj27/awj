@@ -11,7 +11,7 @@ export const SITE = {
    * Leave empty until Andy supplies it: the subscribe form then falls back to
    * the existing /api/subscribe function so no sign-up is lost.
    */
-  substackUrl: '',
+  substackUrl: 'https://andywhyte.substack.com',
   facts: {
     years: 20,
     copies: '100,000',
