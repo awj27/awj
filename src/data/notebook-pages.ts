@@ -1,5 +1,5 @@
 // Pages cut from the October 2026 journal shoot. Eighteen of the twenty are
-// photographed; 16 and 17 are still to be written and shot by Andy.
+// photographed; 16 and 17 are on film, with the handwritten pages still to come.
 export type Pillar = 'sales' | 'founder' | 'human';
 
 export interface NotebookPage {
@@ -42,11 +42,11 @@ export const notebookPages: NotebookPage[] = [
   page(20, 'Judge decisions, not outcomes',                   'sales',   'Handwritten in blue ink: Judge decisions, not outcomes. Signed AWJ, number 20.', true),
 ];
 
-/** The full library for the index below the journal, including the two still to come. */
-export const library: { number: number; title: string; pillar?: Pillar; coming?: boolean }[] = [
+/** The full library for the index below the journal, including the two that are only on film so far. */
+export const library: { number: number; title: string; pillar: Pillar; film?: string }[] = [
   ...notebookPages.slice(0, 15).map((p) => ({ number: p.number, title: p.title, pillar: p.pillar })),
-  { number: 16, title: 'Being written', coming: true },
-  { number: 17, title: 'Being written', coming: true },
+  { number: 16, title: "Don't ask how to win. Ask how to lose.", pillar: 'sales', film: '-algHoGd5T4' },
+  { number: 17, title: "You can't reach a goal by aiming at it.", pillar: 'human', film: 'IsyjWgeLCYE' },
   ...notebookPages.slice(15).map((p) => ({ number: p.number, title: p.title, pillar: p.pillar })),
 ];
 

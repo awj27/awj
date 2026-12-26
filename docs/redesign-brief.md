@@ -131,3 +131,18 @@ Decided with Andy on 30 October 2026 after launch, built on the branch `hero/por
 Launched 30 October 2026. `redesign/notebook` was merged into `main` with a merge commit and the deploy Action shipped it to andywhyte.com. The old social preview images and favicon at `/assets/logos/` and `/media/awjN.webp` redirect to their journal equivalents so earlier shares keep a picture.
 
 Still to do after launch: set the Substack address in `src/data/site.ts`, submit `sitemap-index.xml` in Search Console, watch the first week of analytics for the hero's turn events, and work through the review list above.
+
+## The rooms, 26 December 2026
+
+Andy asked how to make the site even better and picked this direction from a canvas of designs on 26 December 2026. It replaces the portrait hero and moves the journal off the home page. Nothing goes live until he approves a preview.
+
+- The handwriting is the headline. Every Maxim is traced from its photographed page into a vector, so it can run the width of the screen, sit in white on blue and write itself in. The home page opens on one Maxim at that size with Andy beside it; "Turn the page" moves through five. He still smiles when the pointer is on him.
+- One colour per room. Home and the footer are journal blue, the book is yellow, speaking is black, the Maxims and the Deal check are white. Corners and buttons are square.
+- The wall: all twenty Maxims in handwriting on the home page, filtered by pillar. Maxims 16 and 17 play their films until their pages are photographed.
+- The page-turning journal lives at `/maxims/`, with the photographed library beneath it. Old links to `/#awj-NN` and `/#maxim-NN` are forwarded.
+- The Deal check at `/deal-check/`: score a deal on the eight letters by what is proven, guessed or unknown, and leave with an agenda for the next meeting. Answers stay in the visitor's browser. The questions and verdicts were drafted by Claude and are Andy's to edit in `src/data/deal-check.ts`.
+- Six Maxims that had films on YouTube but not on the site now show them: 11, 12, 13, 18, 19 and 20. The wrong number on the photograph of page 15 is retouched.
+- Speaking takes an enquiry as one sentence, which fills in the contact form.
+- Fixed on the way: in the journal, every page from the third onwards was hidden behind the paper stack, and the Maxim sheet squashed the page photograph and the film.
+
+Open: Andy's edit of the Deal check wording, a print-quality file of the book cover, pages for 16 and 17, and whether to offer the Champion chapter free (suggested, not built).

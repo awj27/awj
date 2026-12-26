@@ -1,10 +1,12 @@
 ---
 import { getCollection, render } from 'astro:content';
 import SiteLayout from '../../layouts/SiteLayout.astro';
-import SubscribeForm from '../../components/v2/SubscribeForm.astro';
+import Ink from '../../components/v2/Ink.astro';
+import Film from '../../components/v2/Film.astro';
+import { inkPages, inkSrc } from '../../data/ink';
 import { pillarLabel, pad2, pageFor, pageImage, ogImage } from '../../data/notebook-pages';
-import { SITE, HUBS } from '../../data/site';
-import { entryHref, entrySlug, readingTime, plainExcerpt, formatDate, byNumberDesc } from '../../lib/maxims';
+import { SITE } from '../../data/site';
+import { entryHref, entrySlug, readingTime, plainExcerpt, formatDate, byNumber, byNumberDesc } from '../../lib/maxims';
 
 export async function getStaticPaths() {
   const entries = await getCollection('journal', (e) => !e.data.draft);
@@ -22,6 +24,10 @@ const published = entry.data.date;
 const modified = entry.data.modified ?? entry.data.date;
 const rt = readingTime(entry.body ?? '');
 const url = `${SITE.url}${entryHref(entry)}`;
+
+// the next page of the journal, coming back round to the first after the last
+const inOrder = (await getCollection('journal', (e) => !e.data.draft)).sort(byNumber);
+const next = inOrder[(inOrder.findIndex((e) => e.id === entry.id) + 1) % inOrder.length];
 
 const all = (await getCollection('journal', (e) => !e.data.draft && e.id !== entry.id)).sort(byNumberDesc);
 const readNext = [...all.filter((e) => e.data.pillar === entry.data.pillar), ...all.filter((e) => e.data.pillar !== entry.data.pillar)].slice(0, 3);
@@ -51,7 +57,7 @@ const video = entry.data.video_id ? [{
   name: `${entry.data.title}, the video`,
   description,
   thumbnailUrl: `https://i.ytimg.com/vi/${entry.data.video_id}/hqdefault.jpg`,
-  uploadDate: published.toISOString(),
+  uploadDate: (entry.data.video_date ?? published).toISOString(),
   embedUrl: `https://www.youtube-nocookie.com/embed/${entry.data.video_id}`,
   contentUrl: `https://www.youtube.com/watch?v=${entry.data.video_id}`,
   author: { '@id': `${SITE.url}/#andy` },
@@ -68,140 +74,95 @@ const video = entry.data.video_id ? [{
   schema={[article, ...video]}
   breadcrumbs={[{ name: 'Maxims', href: '/maxims/' }, { name: `No. ${pad2(n)}`, href: entryHref(entry) }]}
 >
-  <article class="entry">
-    <header class="entry__head nb-shell">
-      <p class="entry__meta nb-meta">
-        <span>AWJ No. {pad2(n)}</span>
-        <span aria-hidden="true">·</span>
-        <a class={`nb-pill nb-pill--${entry.data.pillar}`} href={`/pillars/${entry.data.pillar}/`}>{pillarLabel[entry.data.pillar]}</a>
-        <span aria-hidden="true">·</span>
-        <time datetime={published.toISOString()}>Filed {formatDate(published)}</time>
-        <span aria-hidden="true">·</span>
-        <span>{rt}</span>
-      </p>
-      <figure class="entry__page">
-        <div class="nb-page nb-page--lift">
-          <img src={image} alt={alt} width="1600" height="1096" transition:name="maxim-page" />
-        </div>
-      </figure>
-      <h1 class="entry__title">{entry.data.title}</h1>
-    </header>
+  <Fragment slot="head">{inkPages[n] && <link rel="preload" as="image" href={inkSrc(n)} />}</Fragment>
 
-    <div class="entry__body nb-shell">
+  <article>
+    <h1 class="px title">
+      {inkPages[n]
+        ? <><span class="sr-only">{entry.data.title}</span><span aria-hidden="true"><Ink n={n} write style={`width:min(100%, calc(74svh * ${(inkPages[n].w / inkPages[n].h).toFixed(3)}))`} /></span></>
+        : entry.data.title}
+    </h1>
+
+    <div class="px entry">
+      <div class="meta">
+        <p>No. {n}<br /><a href={`/pillars/${entry.data.pillar}/`}>{pillarLabel[entry.data.pillar]}</a><br /><time datetime={published.toISOString()}>{formatDate(published)}</time><br />{rt}</p>
+        <a class="meta__page" href={`/maxims/#awj-${pad2(n)}`}>
+          <img src={image} alt={alt} width="1600" height="1096" loading="lazy" decoding="async" transition:name="maxim-page" />
+          <span>See the page in the journal</span>
+        </a>
+      </div>
       <div class="nb-prose" data-sheet-prose>
         <Content />
       </div>
-
-      <aside class="entry__side">
-        {entry.data.video_id && (
-          <div class="side-card" data-sheet-video>
-            <p class="nb-eyebrow">Watch</p>
-            <div class="side-video">
-              <iframe
-                id={`maxim-video-${n}`}
-                src={`https://www.youtube-nocookie.com/embed/${entry.data.video_id}?rel=0&modestbranding=1`}
-                title={`${entry.data.title}, the video`}
-                loading="lazy"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                referrerpolicy="strict-origin-when-cross-origin"
-                allowfullscreen
-                data-yt-track
-                data-yt-title={entry.data.title}
-                data-yt-type="longform"
-              ></iframe>
-            </div>
-            <p class="nb-meta">The short version, filmed over the journal.</p>
-          </div>
-        )}
-        {partOf.length > 0 && (
-          <div class="side-card">
-            <p class="nb-eyebrow">Part of</p>
-            {partOf.map((h) => <a class="side-link" href={h.href}>{h.title} &rarr;</a>)}
-            <p class="nb-meta">The hub: Maxims, questions answered, the frameworks.</p>
-          </div>
-        )}
-        <div class="side-card">
-          <p class="nb-eyebrow">Back to the journal</p>
-          <a class="side-link" href={`/#awj-${pad2(n)}`}>Back to this page in the journal &rarr;</a>
-          <a class="side-link" href="/maxims/">The library &rarr;</a>
-        </div>
-      </aside>
     </div>
 
-    <footer class="entry__foot nb-shell">
-      <div class="author">
-        <img class="author__photo" src="/media/portrait/andy-portrait.jpg" alt="" loading="lazy" width="128" height="128" />
-        <div>
-          <p class="author__name"><a href="/about/">Andy Whyte</a></p>
-          <p class="nb-meta">Founder and CEO of MEDDICC. Author of the best-selling book MEDDICC. Twenty years in sales, one blue journal.</p>
-        </div>
+    {entry.data.video_id && (
+      <div data-sheet-video>
+        <Film id={`maxim-video-${n}`} videoId={entry.data.video_id} title={entry.data.title} class="maxim-film">
+          <img src="/media/stage/cuff.webp" alt="Andy in black and white, looking down as he fastens his cuff" width="1100" height="1650" loading="lazy" decoding="async" />
+          <div class="px maxim-film__text">
+            <p>{entry.data.video_line ? `“${entry.data.video_line}”` : 'The short version, on film'}</p>
+            <a class="btn btn--yellow" href={`https://www.youtube.com/watch?v=${entry.data.video_id}`} data-film-play>Watch the film</a>
+          </div>
+        </Film>
       </div>
+    )}
+
+    {entry.data.pillar === 'sales' && (
+      <a class="px use" href="/deal-check/">
+        <span>{n === 12 ? 'Should you qualify out of the deal you are thinking about?' : 'Which deal were you thinking about?'}</span>
+        <b class="btn btn--blue">Check the deal</b>
+      </a>
+    )}
+
+    <footer class="px foot">
+      <p>Written by <a href="/about/">Andy Whyte</a>, founder and CEO of MEDDICC and author of the best-selling book MEDDICC. Twenty years in sales, one blue journal.</p>
+      {partOf.length > 0 && <p>Part of {partOf.map((h, i) => <>{i > 0 && (i === partOf.length - 1 ? ' and ' : ', ')}<a href={h.href}>{h.title}</a></>)}.</p>}
+      <p>Read next: {readNext.map((e, i) => <>{i > 0 && (i === readNext.length - 1 ? ' and ' : ', ')}<a href={entryHref(e)}>{e.data.title.replace(/\.$/, '')}</a></>)}.</p>
     </footer>
   </article>
 
-  <section class="nb-section nb-section--tint">
-    <div class="nb-shell">
-      <div class="nb-section-head">
-        <p class="nb-eyebrow">Next in the journal</p>
-        <h2>Keep turning.</h2>
-      </div>
-      <div class="nb-grid nb-grid--3">
-        {readNext.map((e) => {
-          const p = pageFor(e.data.awj_number);
-          return (
-            <a class="next-card" href={entryHref(e)}>
-              <div class="nb-page"><img src={p?.src ?? pageImage(e.data.awj_number)} alt={p?.alt ?? e.data.title} loading="lazy" width="1600" height="1096" /></div>
-              <p class="nb-meta">No. {pad2(e.data.awj_number)} · {pillarLabel[e.data.pillar]}</p>
-              <h3>{e.data.title}</h3>
-            </a>
-          );
-        })}
-      </div>
-    </div>
-  </section>
-
-  <section class="nb-section">
-    <div class="nb-shell entry__sub">
-      <div class="nb-stack">
-        <p class="nb-eyebrow">The journal</p>
-        <h2>New Maxims, as they are written.</h2>
-        <p class="nb-lede">No schedule promised. When a page gets filled in, you get the Maxim.</p>
-      </div>
-      <SubscribeForm source={`maxim-${pad2(n)}`} compact />
-    </div>
-  </section>
+  <a class="px next" href={entryHref(next)}>
+    <span class="next__meta"><span>Next page</span><span>No. {next.data.awj_number}</span></span>
+    {inkPages[next.data.awj_number]
+      ? <Ink n={next.data.awj_number} label={next.data.title} style={`width:min(100%, 760px, calc(380px * ${(inkPages[next.data.awj_number].w / inkPages[next.data.awj_number].h).toFixed(3)}))`} />
+      : <span class="xl">{next.data.title}</span>}
+  </a>
 </SiteLayout>
 
 <style>
-  .entry { padding-top: clamp(24px, 4vw, 56px); }
-  .entry__head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; }
-  .entry__meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
-  .entry__meta a.nb-pill { text-decoration: none; }
-  .entry__page { margin: 8px 0 12px; width: min(760px, 100%); }
-  .entry__page img { object-fit: contain; background: var(--nb-paper); }
-  .entry__title { font-size: clamp(30px, 4vw, 48px); max-width: 22ch; }
+  .title { padding-block: clamp(28px, 4vw, 64px) clamp(40px, 5vw, 80px); }
+  .entry { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 32px; padding-bottom: clamp(64px, 8vw, 120px); }
+  .meta { font-size: 18px; font-weight: 500; line-height: 1.6; }
+  .meta a { color: inherit; }
+  .meta__page { display: block; max-width: 210px; margin-top: 28px; font-size: 15px; }
+  .meta__page img { margin-bottom: 8px; background: var(--nb-paper); }
+  .entry .nb-prose { font-size: clamp(20px, 1.85vw, 27px); line-height: 1.45; letter-spacing: -.01em; max-width: 29em; }
 
-  .entry__body { display: grid; grid-template-columns: minmax(0, 66ch) 280px; gap: clamp(32px, 5vw, 80px); justify-content: center; margin-top: clamp(32px, 5vw, 64px); }
-  .entry__side { display: flex; flex-direction: column; gap: 20px; }
-  .side-card { display: flex; flex-direction: column; gap: 10px; padding: 18px; border: 1px solid var(--nb-line); border-radius: var(--radius-ui); background: #fff; }
-  .side-video { position: relative; border-radius: 8px; overflow: hidden; aspect-ratio: 16 / 9; background: var(--nb-text); }
-  .side-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .side-link { font-weight: 600; text-decoration: none; }
-  .side-link:hover { text-decoration: underline; }
-  @media (max-width: 900px) { .entry__body { grid-template-columns: minmax(0, 1fr); } .entry__side { flex-direction: row; flex-wrap: wrap; } .side-card { flex: 1 1 260px; } }
+  :global(.maxim-film) { position: relative; height: clamp(560px, 58vw, 860px); overflow: hidden; background: #000; color: #fff; }
+  :global(.maxim-film > img) { position: absolute; right: 0; top: 0; width: 52%; height: 100%; object-fit: cover; object-position: 50% 20%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%); mask-image: linear-gradient(90deg, transparent, #000 45%); }
+  .maxim-film__text { position: absolute; inset: 0 26% 0 0; padding-left: max(var(--gutter), calc((100vw - var(--shell)) / 2)); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 32px; }
+  .maxim-film__text p { font-size: clamp(32px, 5vw, 78px); font-weight: 600; letter-spacing: -.035em; line-height: 1.03; max-width: 14em; text-wrap: balance; }
+  :global(.maxim-film .film__player) { position: absolute; inset: 0; background: #000; }
+  :global(.maxim-film iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
-  .entry__foot { margin-top: clamp(40px, 5vw, 64px); display: flex; justify-content: center; }
-  .author { display: flex; gap: 18px; align-items: center; max-width: 66ch; padding-top: 28px; border-top: 1px solid var(--nb-line); width: 100%; }
-  .author__photo { width: 64px; height: 64px; border-radius: 999px; object-fit: cover; flex: none; }
-  .author__name { font-weight: 600; }
-  .author__name a { text-decoration: none; color: inherit; }
+  .use { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 32px; padding-block: clamp(56px, 7vw, 104px); color: var(--nb-text); text-decoration: none; }
+  .use span { font-size: clamp(32px, 4.6vw, 68px); font-weight: 600; letter-spacing: -.035em; line-height: 1.04; max-width: 13em; }
+  .foot { display: grid; gap: 14px; padding-block: 44px clamp(56px, 6vw, 88px); font-size: 18px; }
+  .foot p { max-width: 46em; }
+  .foot a { color: inherit; }
+  .use + .foot { padding-top: 0; }
 
-  .next-card { text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px; }
-  .next-card .nb-page img { object-fit: contain; background: var(--nb-paper); }
-  .next-card .nb-page { transition: transform .25s var(--ease-out), box-shadow .25s var(--ease-out); }
-  .next-card:hover .nb-page { transform: translateY(-4px) rotate(-.4deg); box-shadow: var(--shadow-lift); }
-  .next-card h3 { font-size: 18px; }
+  .next { display: block; padding-block: clamp(48px, 6vw, 88px); background: var(--nb-paper); color: var(--nb-text); text-decoration: none; transition: background .2s, color .2s; }
+  .next__meta { display: flex; justify-content: space-between; margin-bottom: 44px; font-size: 18px; font-weight: 600; }
+  .next:hover { background: var(--nb-yellow); }
 
-  .entry__sub { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 72px); align-items: center; }
-  @media (max-width: 820px) { .entry__sub { grid-template-columns: 1fr; } }
+  @media (max-width: 860px) {
+    .entry { grid-template-columns: minmax(0, 1fr); }
+    .meta { display: flex; justify-content: space-between; gap: 24px; }
+    .meta__page { margin: 0; max-width: 140px; }
+    :global(.maxim-film) { height: 640px; }
+    :global(.maxim-film > img) { width: 100%; height: 66%; -webkit-mask-image: none; mask-image: none; }
+    .maxim-film__text { inset: 0; padding: 0 var(--gutter) 32px; justify-content: flex-end; background: linear-gradient(transparent 25%, #000 62%); }
+  }
 </style>

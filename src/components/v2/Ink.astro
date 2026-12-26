@@ -1,0 +1,18 @@
+---
+// A Maxim in Andy's handwriting, as vectors. With `write`, each line is written out in turn.
+import { inkPages, inkSrc } from '../../data/ink';
+import { pageFor } from '../../data/notebook-pages';
+
+interface Props { n: number; white?: boolean; write?: boolean; delay?: number; style?: string; class?: string; label?: string; }
+const { n, white = false, write = false, delay = 0.25, style = '', class: cls = '', label } = Astro.props;
+const { w, h, lines } = inkPages[n];
+// cut halfway between one written line and the next
+const cuts = [0, ...lines.slice(1).map(([top], i) => (lines[i][1] + top) / 2), h];
+const pct = (v: number) => `${((v / h) * 100).toFixed(2)}%`;
+const strips = write
+  ? lines.map((_, i) => `--t:${pct(cuts[i])};--b:${pct(h - cuts[i + 1])};--d:${(delay + i * 0.75).toFixed(2)}s`)
+  : ['--t:0%;--b:0%'];
+---
+<div class:list={['ink', { 'ink--white': white, 'ink--write': write }, cls]} role="img" aria-label={label ?? `${pageFor(n)?.title ?? ''}, in Andy's handwriting`} style={`aspect-ratio:${w}/${h};${style}`}>
+  {strips.map((s) => <img src={inkSrc(n)} alt="" style={s} loading={write ? 'eager' : 'lazy'} decoding="async" draggable="false" />)}
+</div>

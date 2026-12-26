@@ -26,12 +26,14 @@ A branch deploy gets an alias at `https://<branch-name>.awj-ehz.pages.dev`, prot
 
 ## Design
 
-The design is the journal on a white desk. Everything derives from the real journal photographed in October 2026.
+Andy's handwriting is the headline, and each room has one colour. Everything derives from the real journal photographed in October 2026. Redesigned 26 December 2026; the decisions are in the last section of `docs/redesign-brief.md`.
 
-- Tokens in `src/styles/notebook.css`: cover blue `#3B4DB2`, ink `#224A8F`, paper `#F3F1EE`, white canvas, yellow accent `#FFCE00`, text `#1A2140`. Typeface Instrument Sans, self-hosted from `public/fonts/`.
+- Tokens in `src/styles/notebook.css`: cover blue `#3B4DB2`, ink `#224A8F`, paper `#F3F1EE`, white canvas, yellow accent `#FFCE00`, text `#11152B`. Square corners and square buttons. Typeface Instrument Sans, self-hosted from `public/fonts/`.
 - The mark is Andy's handwritten "AWJ" lifted from page one: `public/notebook/mark/` (ink, blue, white; 320px versions for UI).
+- Rooms: home and footer blue, book yellow, speaking black, Maxims and the Deal check white. `SiteLayout` takes the room as `tone`; the room classes are in `notebook.css`.
+- Handwriting is vector: `public/notebook/ink/mNN.svg`, drawn by the `Ink` component, which can write itself in line by line. Never set a Maxim in a handwriting font.
 - Maxim pages are photographs: `public/notebook/pages/awj-NN.webp`, cut and paper-normalised from the shoot in `Dropbox/Claude-Work/PROJECTS/AWJ/Maxim Notebook Images`. Social previews in `public/notebook/og/`.
-- No scribbles, no textures, no logos. Yellow only for highlights and calls to action.
+- No scribbles, no textures, no logos. Yellow is for calls to action, highlights and the book's room.
 - The decisions behind all of this are in `docs/redesign-brief.md`. Read it before changing the design.
 
 ## Repo layout
@@ -50,13 +52,14 @@ src/
 │   ├── site.ts               # site constants, nav, hubs list, Person/Organization/WebSite schema
 │   └── notebook-pages.ts     # the photographed pages, pillars, helpers
 ├── layouts/SiteLayout.astro  # head, structured data, analytics, header, footer, view transitions
-├── components/v2/            # SiteHeader, SiteFooter, PortraitHero (Andy, the smile), NotebookHero (the journal and the Maxim sheet), SubscribeForm, FAQ
+├── components/v2/            # SiteHeader, SiteFooter, InkHero (home: the handwriting, Andy, the smile), MaximWall, Ink, Film, NotebookHero (the journal and the Maxim sheet, on /maxims/), SubscribeForm, FAQ
 ├── components/analytics/     # GA4 loader, consent banner, YouTube tracker
 ├── lib/                      # maxims.ts helpers, analytics.ts, videos.ts
 ├── pages/
-│   ├── index.astro           # the portrait hero + the journal + library + hubs + about + book
+│   ├── index.astro           # the ink hero, the wall of Maxims, then the way in to each room
 │   ├── [slug].astro          # hubs, landing pages and editorial pages at the root
 │   ├── maxims/, pillars/, journal/[slug].astro, journal/rss.xml.ts
+│   ├── deal-check.astro      # the eight letters scored; wording and rules in src/data/deal-check.ts, nothing leaves the browser
 │   ├── glossary/, frameworks/
 │   └── about, speaking, book, media, contact, subscribe, privacy, 404
 public/
@@ -72,8 +75,8 @@ docs/redesign-brief.md        # the decisions
 
 ## Adding a Maxim
 
-1. Write the page in the journal, photograph it like the others, cut it to `public/notebook/pages/awj-NN.webp` (paper normalised to `#F3F1EE`; the cutting script lives in the redesign session's scratchpad, or redo it with sharp).
-2. Add the page to `notebookPages` in `src/data/notebook-pages.ts` (number, title, pillar, alt text) and to `library` if it fills one of the "coming" slots.
+1. Write the page in the journal, photograph it like the others, cut it to `public/notebook/pages/awj-NN.webp`, then trace the line with `scripts/trace-ink.py` and add its size to `src/data/ink.ts` (paper normalised to `#F3F1EE`; the cutting script lives in the redesign session's scratchpad, or redo it with sharp).
+2. Add the page to `notebookPages` in `src/data/notebook-pages.ts` (number, title, pillar, alt text). Numbers 16 and 17 are in `library` with only a film: drop the `film` there once the page exists.
 3. Create `src/content/journal/awj-NN-<slug>.md`:
 
 ```yaml
@@ -84,14 +87,15 @@ slug: the-maxim-line
 pillar: sales        # or founder | human
 date: 2026-MM-DD
 modified: 2026-MM-DD
-video_id: abcXyz123  # optional
+video_id: abcXyz123  # optional, with video_date: 2026-MM-DD
+video_line: "..."     # optional line beside the film
 ---
 The Maxim, written in full.
 ```
 
 4. Run `node scripts/og-images.mjs` to make the social preview, build, deploy.
 
-Numbers 16 and 17 are reserved and still to be written. The site's numbering is the source of truth; handwritten numbers that differ get retouched.
+Numbers 16 and 17 are on film; their pages are still to be written and photographed. The site's numbering is the source of truth; handwritten numbers that differ get retouched.
 
 ## Newsletter
 
@@ -115,7 +119,7 @@ Twenty years in sales. Founder and CEO of MEDDICC (2021). The MEDDICC book: over
 
 ## Analytics
 
-GA4 behind a consent banner (`src/components/analytics/`), Cloudflare Web Analytics optional via `PUBLIC_CF_ANALYTICS_TOKEN`. Page dimensions `pillar`, `awj_number`, `page_type` are passed through `SiteLayout` props. Events: `subscribe_submit`, `subscribe_success`, `subscribe_error`, `video_play`, `video_progress`, `video_complete`. YouTube embeds need `id`, `data-yt-track`, `data-yt-title` and `data-yt-type` to be tracked. The privacy page describes all of it; update its `lastUpdated` when this changes.
+GA4 behind a consent banner (`src/components/analytics/`), Cloudflare Web Analytics optional via `PUBLIC_CF_ANALYTICS_TOKEN`. Page dimensions `pillar`, `awj_number`, `page_type` are passed through `SiteLayout` props. Events: `subscribe_submit`, `subscribe_success`, `subscribe_error`, `video_play`, `video_progress`, `video_complete`, `deal_check_complete`, `deal_check_copy` (counts only, never the answers). YouTube embeds need `id`, `data-yt-track`, `data-yt-title` and `data-yt-type` to be tracked. The privacy page describes all of it; update its `lastUpdated` when this changes.
 
 ## Things that bite
 
@@ -123,5 +127,7 @@ GA4 behind a consent banner (`src/components/analytics/`), Cloudflare Web Analyt
 - Cloudflare Pages caps files at 25 MiB. Compress video with ffmpeg and images with sharp.
 - `gh` needs the `workflow` scope to push changes under `.github/workflows/`.
 - Component scripts must initialise on `astro:page-load`, because the site uses Astro's ClientRouter for view transitions.
-- The home page's journal owns two hash schemes: `/#awj-NN` turns to a page, `/#maxim-NN` turns to it and opens the Maxim sheet. The sheet changes the URL through Astro's `navigate()` so the router keeps its history state; a plain `history.pushState` would make the back button re-render the page. Never give an element the id `maxim-NN` or `awj-NN`, or the browser will scroll to it.
+- The journal lives at `/maxims/` and owns two hash schemes: `/maxims/#awj-NN` turns to a page, `/maxims/#maxim-NN` turns to it and opens the Maxim sheet. The sheet changes the URL through Astro's `navigate()` so the router keeps its history state; a plain `history.pushState` would make the back button re-render the page. Never give an element the id `maxim-NN` or `awj-NN`, or the browser will scroll to it. The home page forwards the old `/#awj-NN` and `/#maxim-NN` links.
+- A client-side navigation resets the classes on `<html>`, so the inline script in `SiteLayout` puts `js` back on `astro:after-swap`.
+- In the journal the paper stack sits 3px behind the page on top. Count a page's depth from the top page, never from the first, or later pages disappear behind the paper.
 - The sheet fetches the Maxim page and lifts out `[data-sheet-prose]` and `[data-sheet-video]`; keep those attributes on `journal/[slug].astro`.

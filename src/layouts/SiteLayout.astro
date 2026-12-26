@@ -18,8 +18,10 @@ interface Props {
   pillar?: 'sales' | 'founder' | 'human';
   awjNumber?: number;
   pageType?: string;
-  /** Home only: snap the scroll to the journal's turns. */
-  snap?: boolean;
+  /** The room's colour, carried by the header. */
+  tone?: 'white' | 'blue' | 'yellow' | 'black';
+  /** Keep the header in view: the journal's page turns are measured against it. */
+  stickyHeader?: boolean;
   /** Page-specific JSON-LD entities added to the site graph. */
   schema?: Record<string, unknown>[];
   breadcrumbs?: { name: string; href: string }[];
@@ -34,7 +36,8 @@ const {
   pillar,
   awjNumber,
   pageType,
-  snap = false,
+  tone = 'white',
+  stickyHeader = false,
   schema = [],
   breadcrumbs = [],
 } = Astro.props;
@@ -53,7 +56,7 @@ const crumbs = breadcrumbs.length
 const graph = [personSchema, organizationSchema, websiteSchema, ...schema, ...crumbs];
 ---
 <!doctype html>
-<html lang="en-GB" data-snap={snap ? '' : undefined}>
+<html lang="en-GB">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -81,18 +84,22 @@ const graph = [personSchema, organizationSchema, websiteSchema, ...schema, ...cr
     <link rel="apple-touch-icon" href="/notebook/mark/awj-mark-blue-320.png" />
     <link rel="preload" href="/fonts/instrument-sans-normal-400-700.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="alternate" type="application/rss+xml" title="Andy Whyte Journal" href="/journal/rss.xml" />
-    <meta name="theme-color" content="#3B4DB2" />
+    <meta name="theme-color" content={{ white: '#FFFFFF', blue: '#3B4DB2', yellow: '#FFCE00', black: '#000000' }[tone]} />
 
     <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })} />
 
     <Analytics pillar={pillar} awjNumber={awjNumber} pageType={pageType} />
-    <script is:inline>document.documentElement.classList.add('js');</script>
+    {/* a client-side navigation replaces the html element's classes, so the flag goes back on after every swap */}
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      document.addEventListener('astro:after-swap', function () { document.documentElement.classList.add('js'); });
+    </script>
     <ClientRouter />
     <slot name="head" />
   </head>
   <body>
     <a class="nb-skip" href="#main">Skip to content</a>
-    <SiteHeader />
+    <SiteHeader tone={tone} sticky={stickyHeader} />
     <main id="main">
       <slot />
     </main>

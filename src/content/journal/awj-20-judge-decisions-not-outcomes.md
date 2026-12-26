@@ -5,6 +5,8 @@ slug: judge-decisions-not-outcomes
 pillar: sales
 date: 2026-10-29
 modified: 2026-10-29
+video_id: hhYYtD77fis
+video_date: 2026-11-12
 ---
 
 Two reps, same team, same quarter. The first closes a deal everyone knew should have been qualified out in month one. No Economic Buyer, no Metrics, a Champion who was really a Coach, and a 35% discount in the final week to drag it over the line. It counts. The second qualifies out of a deal in month two because the Decision Criteria had been written by the Competition and the Economic Buyer would not take a meeting. The Competition closes it.

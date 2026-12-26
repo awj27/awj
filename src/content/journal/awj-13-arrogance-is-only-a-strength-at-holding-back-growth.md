@@ -5,6 +5,8 @@ slug: arrogance-is-only-a-strength-at-holding-back-growth
 pillar: human
 date: 2026-10-29
 modified: 2026-10-29
+video_id: 0lI5XwUQMhw
+video_date: 2026-06-25
 ---
 
 A Seller finishes the year at 140% of target and walks into the January kick-off a different person. He stops filling in the MEDDICC fields because he knows his deals. He skips the call reviews because he has heard it all before. He interrupts the new VP in her first meeting to explain how this market really works. By June he is at 30% and telling anyone who will listen that the territory changed.

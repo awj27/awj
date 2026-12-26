@@ -20,11 +20,18 @@ export const SITE = {
   },
   nav: [
     ['Maxims', '/maxims/'],
-    ['Posts', '/posts/'],
-    ['MEDDPICC', '/meddpicc/'],
+    ['Deal check', '/deal-check/'],
     ['Speaking', '/speaking/'],
-    ['Book', '/book/'],
+    ['The book', '/book/'],
+  ] as [string, string][],
+  /** The rest of the site, in the phone menu under the main four. */
+  menuExtra: [
+    ['MEDDPICC', '/meddpicc/'],
+    ['Posts', '/posts/'],
     ['About', '/about/'],
+    ['Start here', '/start-here/'],
+    ['Contact', '/contact/'],
+    ['Subscribe', '/subscribe/'],
   ] as [string, string][],
   social: [
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/andywhyte/' },

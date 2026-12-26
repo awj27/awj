@@ -1,0 +1,51 @@
+---
+// A film behind a photograph. The player only loads when someone presses play. The noscript copy is the
+// player for visitors without JavaScript, and what the journal's Maxim sheet lifts out of the page.
+interface Props { id: string; videoId: string; title: string; class?: string; }
+const { id, videoId, title, class: cls = '' } = Astro.props;
+---
+<div class:list={['film', cls]} data-film>
+  <slot />
+  <div class="film__player" data-film-player hidden></div>
+  <noscript><iframe
+    id={id}
+    src={`https://www.youtube-nocookie.com/embed/${videoId}?rel=0&modestbranding=1`}
+    title={title}
+    loading="lazy"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allowfullscreen
+    data-yt-track
+    data-yt-title={title}
+    data-yt-type="longform"
+  ></iframe></noscript>
+</div>
+
+<script>
+  function wire() {
+    document.querySelectorAll<HTMLElement>('[data-film]').forEach((film) => {
+      if (film.dataset.ready) return;
+      film.dataset.ready = '1';
+      const button = film.querySelector<HTMLAnchorElement>('[data-film-play]');
+      const player = film.querySelector<HTMLElement>('[data-film-player]')!;
+      const source = film.querySelector('noscript');
+      button?.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        const frame = new DOMParser().parseFromString(source?.textContent ?? '', 'text/html').querySelector('iframe');
+        if (!frame) return;   // the link still goes to YouTube
+        e.preventDefault();
+        const url = new URL(frame.src);
+        url.searchParams.set('autoplay', '1');
+        frame.src = url.toString();
+        frame.removeAttribute('loading');
+        player.replaceChildren(document.importNode(frame, true));
+        player.hidden = false;
+        film.classList.add('is-playing');
+        const live = player.querySelector('iframe')!;
+        live.focus();
+        (window as any).AWJYT?.attach?.(live);
+      });
+    });
+  }
+  document.addEventListener('astro:page-load', wire);
+</script>

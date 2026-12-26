@@ -7,6 +7,8 @@ date: 2025-11-29
 modified: 2025-11-29
 original_wp_url: https://andywhyte.com/portfolios/awj-11-urgency-is-an-emotion-not-a-message/
 original_wp_id: 15404
+video_id: LO2GDI87HZQ
+video_date: 2026-05-06
 ---
 
 Urgency is an emotion. Not a message.

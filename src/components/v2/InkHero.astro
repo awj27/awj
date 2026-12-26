@@ -1,0 +1,140 @@
+---
+// The home page opens on Andy's handwriting, written out line by line beside his portrait. "Turn the page"
+// moves to the next Maxim. He arrives serious and smiles when the pointer lands on him (after a beat on a
+// touch screen, where a tap toggles it): --smile runs from 0 to 1 and the whole photograph crossfades.
+import Ink from './Ink.astro';
+import { inkPages } from '../../data/ink';
+interface Props { maxims: { n: number; title: string; href: string }[]; }
+const { maxims } = Astro.props;
+const ratio = (n: number) => (inkPages[n].w / inkPages[n].h).toFixed(3);
+---
+<section class="ih room--blue" data-ih>
+  <div class="px ih__in">
+    <div class="ih__fig" data-ih-figure>
+      <img
+        class="ih__serious" data-ih-serious
+        src="/portrait/andy-serious-cut-1600.webp" srcset="/portrait/andy-serious-cut-900.webp 900w, /portrait/andy-serious-cut-1600.webp 1600w"
+        sizes="(max-width: 860px) 100vw, 56vw" width="1600" height="1662" alt="Andy Whyte" fetchpriority="high" decoding="async" draggable="false"
+      />
+      <img
+        class="ih__smile"
+        src="/portrait/andy-smile-cut-1600.webp" srcset="/portrait/andy-smile-cut-900.webp 900w, /portrait/andy-smile-cut-1600.webp 1600w"
+        sizes="(max-width: 860px) 100vw, 56vw" width="1600" height="1662" alt="" decoding="async" draggable="false"
+      />
+    </div>
+
+    <div class="ih__pages" data-ih-pages aria-live="polite">
+      {maxims.map((m, i) => (
+        <div class="ih__page" data-ih-page data-href={m.href} hidden={i > 0}>
+          {i === 0
+            ? <Ink n={m.n} white write style={`width:min(100%, calc(var(--ih) * ${ratio(m.n)}))`} />
+            : <template><Ink n={m.n} white write style={`width:min(100%, calc(var(--ih) * ${ratio(m.n)}))`} /></template>}
+        </div>
+      ))}
+    </div>
+
+    <div class="ih__who">
+      <h1>Andy Whyte. Founder and CEO of MEDDICC, author of the book, keynote speaker. This is my journal.</h1>
+      <div class="ih__ops">
+        <button type="button" class="btn btn--yellow" data-ih-next>Turn the page</button>
+        <a class="btn btn--ink" href={maxims[0].href} data-ih-read>Read this Maxim</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ih { --ih: clamp(300px, 33vw, 480px); --smile: 0; overflow: hidden; }
+  .ih__in { position: relative; height: clamp(640px, 56vw, 800px); display: flex; flex-direction: column; justify-content: space-between; padding-block: clamp(16px, 2.4vw, 40px) clamp(28px, 4vw, 56px); }
+  .ih__pages { position: relative; z-index: 2; width: min(57vw, 860px); pointer-events: none; }
+  .ih__who { position: relative; z-index: 3; }
+  .ih__who h1 { font-size: clamp(22px, 2vw, 30px); letter-spacing: -.02em; line-height: 1.25; font-weight: 500; max-width: 19em; }
+  .ih__ops { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+  html:not(.js) [data-ih-next] { display: none; }
+  .ih__fig { position: absolute; right: max(-1vw, calc((100% - 1640px) / 2)); bottom: -3%; height: 104%; aspect-ratio: 1600 / 1662; }
+  .ih__fig img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; user-select: none; }
+  /* a true crossfade: one photo leaves exactly as the other arrives. The outlines differ, so the serious photo must go
+     to nothing; plus-lighter adds the two so he never turns see-through halfway */
+  .ih__fig { isolation: isolate; }
+  .ih__serious { opacity: calc(1 - var(--smile)); }
+  .ih__smile { opacity: var(--smile); mix-blend-mode: plus-lighter; }
+  @media (max-width: 860px) {
+    .ih { --ih: 196px; }
+    .ih__in { height: 800px; }
+    .ih__pages { width: 100%; }
+    .ih__fig { right: auto; left: 50%; translate: -50% 0; height: auto; width: min(100%, 560px); bottom: 176px; }
+    .ih__who { background: var(--nb-cover); margin: 0 calc(var(--gutter) * -1) -4px; padding: 22px var(--gutter) 0; }
+    .ih__ops .btn { flex: 1; padding: 0 12px; white-space: nowrap; }
+  }
+</style>
+
+<script>
+  import { track } from '../../lib/analytics';
+  let controller: AbortController | undefined;
+
+  function setup() {
+    controller?.abort();
+    const el = document.querySelector<HTMLElement>('[data-ih]');
+    if (!el) return;
+    controller = new AbortController();
+    const { signal } = controller;
+
+    // turning the page: each Maxim is stamped from its template so its lines are written out afresh
+    const pages = Array.from(el.querySelectorAll<HTMLElement>('[data-ih-page]'));
+    const read = el.querySelector<HTMLAnchorElement>('[data-ih-read]')!;
+    let at = 0;
+    el.querySelector('[data-ih-next]')!.addEventListener('click', () => {
+      pages[at].hidden = true;
+      at = (at + 1) % pages.length;
+      const page = pages[at];
+      const template = page.querySelector('template');
+      if (template) page.replaceChildren(template.content.cloneNode(true));
+      page.hidden = false;
+      read.href = page.dataset.href!;
+      track('journal_turn', { source: 'hero' });
+    }, { signal });
+
+    // the smile: quick both ways, because the two heads sit differently and a slow fade shows both faces at once
+    const figure = el.querySelector<HTMLElement>('[data-ih-figure]')!;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let target = 0, smile = 0, raf = 0;
+    const tick = () => {
+      raf = 0;
+      smile += (target - smile) * 0.2;
+      if (Math.abs(target - smile) < 0.01) smile = target; else raf = requestAnimationFrame(tick);
+      el.style.setProperty('--smile', (smile * smile * (3 - 2 * smile)).toFixed(3));
+    };
+    const aim = (v: number) => { target = v; if (!raf) raf = requestAnimationFrame(tick); };
+
+    if (matchMedia('(pointer: fine)').matches) {
+      // the cutout's own alpha decides whether the pointer is on him, sampled from a small copy
+      const serious = el.querySelector<HTMLImageElement>('[data-ih-serious]')!;
+      let hit: Uint8ClampedArray | null = null, hitW = 0, hitH = 0;
+      const probe = new Image();
+      probe.src = serious.currentSrc || serious.src;
+      probe.decode().then(() => {
+        const c = document.createElement('canvas');
+        hitW = c.width = 200;
+        hitH = c.height = Math.round((200 * probe.naturalHeight) / probe.naturalWidth);
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        if (!ctx) return;
+        ctx.drawImage(probe, 0, 0, hitW, hitH);
+        hit = ctx.getImageData(0, 0, hitW, hitH).data;
+      }).catch(() => { hit = null; });
+      addEventListener('pointermove', (e: PointerEvent) => {
+        const r = figure.getBoundingClientRect();
+        const inside = hit && e.clientX >= r.left && e.clientX < r.right && e.clientY >= r.top && e.clientY < r.bottom;
+        if (!inside) { if (target) aim(0); return; }
+        const x = Math.floor(((e.clientX - r.left) / r.width) * hitW);
+        const y = Math.floor(((e.clientY - r.top) / r.height) * hitH);
+        aim(hit![(y * hitW + x) * 4 + 3] > 128 ? 1 : 0);
+      }, { passive: true, signal });
+      document.addEventListener('pointerleave', () => aim(0), { signal });
+    } else {
+      const t = setTimeout(() => aim(1), 1100);
+      signal.addEventListener('abort', () => clearTimeout(t));
+      figure.addEventListener('click', () => aim(target > 0.5 ? 0 : 1), { signal });
+    }
+  }
+  document.addEventListener('astro:page-load', setup);
+</script>

@@ -1,0 +1,72 @@
+---
+// All twenty Maxims as handwriting on paper, with filters. The two that are only on film so far link to the film.
+import { inkPages, inkSrc } from '../../data/ink';
+import { library, pillarLabel } from '../../data/notebook-pages';
+interface Props { hrefFor: (n: number) => string; heading?: string; }
+const { hrefFor, heading = 'Twenty Maxims' } = Astro.props;
+// an order that mixes long and short pages, so the columns fall evenly
+const order = [20, 1, 12, 16, 7, 3, 11, 8, 18, 6, 19, 2, 10, 4, 13, 17, 5, 9, 14, 15];
+const tiles = order.map((n) => library.find((m) => m.number === n)!);
+const filters = [['all', 'All'], ['sales', 'Sales'], ['founder', 'Founder'], ['human', 'Human']];
+---
+<div class="mw" data-mw>
+  <div class="mw__head">
+    <h2 class="xl">{heading}</h2>
+    <div class="mw__filters" role="group" aria-label="Show Maxims by pillar">
+      {filters.map(([key, label], i) => <button type="button" data-mw-filter={key} aria-pressed={i === 0 ? 'true' : 'false'}>{label}</button>)}
+    </div>
+  </div>
+  <ul class="mw__wall">
+    {tiles.map((m) => (
+      <li data-pillar={m.pillar}>
+        {m.film ? (
+          <a class="mw__tile mw__tile--film" href={`https://www.youtube.com/watch?v=${m.film}`} target="_blank" rel="noopener">
+            <span class="mw__line">{m.title}</span>
+            <span class="mw__meta"><span>No. {m.number}</span><span>Watch the film. Page to come.</span></span>
+          </a>
+        ) : (
+          <a class="mw__tile" href={hrefFor(m.number)}>
+            <img src={inkSrc(m.number)} alt={m.title} width={inkPages[m.number].w} height={inkPages[m.number].h} loading="lazy" decoding="async" />
+            <span class="mw__meta"><span>No. {m.number}</span><span>{pillarLabel[m.pillar]}</span></span>
+          </a>
+        )}
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .mw__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 36px; }
+  .mw__filters { display: flex; flex-wrap: wrap; gap: 6px; }
+  .mw__filters button { border: 0; padding: 0 18px; min-height: 46px; font: inherit; font-weight: 600; background: #ECEBE8; color: var(--nb-text); cursor: pointer; }
+  .mw__filters button[aria-pressed="true"] { background: var(--nb-text); color: #fff; }
+  html:not(.js) .mw__filters { display: none; }
+  .mw__wall { columns: 3; column-gap: 10px; }
+  .mw__wall li { break-inside: avoid; padding-bottom: 10px; }
+  .mw__wall li[hidden] { display: none; }
+  .mw__tile { display: block; padding: clamp(22px, 2.6vw, 40px); background: var(--nb-paper); color: var(--nb-text); text-decoration: none; transition: background .2s, color .2s; }
+  .mw__tile img { width: 100%; height: auto; }
+  .mw__tile--film { background: var(--nb-yellow); }
+  .mw__tile:hover, .mw__tile:focus-visible { background: var(--nb-cover); color: #fff; }
+  .mw__tile:hover img, .mw__tile:focus-visible img { filter: brightness(0) invert(1); }
+  .mw__line { display: block; font-size: clamp(26px, 2.7vw, 40px); font-weight: 600; letter-spacing: -.03em; line-height: 1.08; text-wrap: balance; }
+  .mw__meta { display: flex; justify-content: space-between; gap: 16px; margin-top: clamp(18px, 2.2vw, 32px); font-size: 15px; font-weight: 500; }
+  @media (max-width: 1100px) { .mw__wall { columns: 2; } }
+  @media (max-width: 860px) { .mw__wall { columns: 1; } .mw__filters { width: 100%; } .mw__filters button { flex: 1 1 auto; padding: 0 12px; } }
+</style>
+
+<script>
+  function wire() {
+    document.querySelectorAll<HTMLElement>('[data-mw]').forEach((wall) => {
+      if (wall.dataset.ready) return;
+      wall.dataset.ready = '1';
+      const buttons = Array.from(wall.querySelectorAll<HTMLButtonElement>('[data-mw-filter]'));
+      buttons.forEach((b) => b.addEventListener('click', () => {
+        const want = b.dataset.mwFilter!;
+        buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        wall.querySelectorAll<HTMLElement>('li[data-pillar]').forEach((li) => { li.hidden = want !== 'all' && li.dataset.pillar !== want; });
+      }));
+    });
+  }
+  document.addEventListener('astro:page-load', wire);
+</script>
