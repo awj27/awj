@@ -15,6 +15,10 @@ const journal = defineCollection({
     date: z.coerce.date(),
     modified: z.coerce.date().optional(),
     video_id: z.string().optional(),
+    /** The day the film went up, when it differs from the Maxim's date. */
+    video_date: z.coerce.date().optional(),
+    /** One line Andy says in the film, set large beside it. Check it against the film first. */
+    video_line: z.string().optional(),
     video_url: z.string().url().optional(),
     featured_image: z.string().optional(),
     excerpt: z.string().optional(),

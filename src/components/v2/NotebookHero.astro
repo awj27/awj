@@ -1,7 +1,7 @@
 ---
 // The journal: the pad pinned in view while the page scroll drives the cover and every turn. One segment of
 // scroll per page, HTML text for every page, and a sheet that opens the Maxim beside the journal rather than
-// leaving it. Deep links: #awj-NN turns to a page, #maxim-NN turns to it and opens the sheet.
+// leaving it. It lives on /maxims/, under a sticky header. Deep links: #awj-NN turns to a page, #maxim-NN turns to it and opens the sheet.
 import type { NotebookPage } from '../../data/notebook-pages';
 import { pad2, pillarLabel } from '../../data/notebook-pages';
 
@@ -13,7 +13,6 @@ const n = pages.length;
   <div class="hero__track" data-track>
     <div class="hero__stage" data-stage>
       <div class="hero__intro" data-intro>
-        <p class="nb-eyebrow">The journal</p>
         <h2 class="hero__title">A journal of principles for sales, founding and being human.</h2>
         <p class="hero__how"><span class="hero__how-what">Twenty principles, one line each, written by hand.</span> Scroll to turn the pages. Tap a page to read the Maxim.</p>
         <p class="hero__cue" aria-hidden="true">Scroll to open</p>
@@ -196,6 +195,7 @@ const n = pages.length;
   .sheet__bar .nb-counter { min-width: 0; flex: 1; }
   .sheet__close { margin-left: auto; }
   .sheet__scroll { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 22px clamp(18px, 4vw, 40px) 48px; display: flex; flex-direction: column; gap: 14px; }
+  .sheet__scroll > :global(*) { flex-shrink: 0; }   /* a long Maxim scrolls; it must not squash the page image or the film */
   .sheet__page { width: min(100%, 520px); }
   .sheet__page img { object-fit: contain; background: var(--nb-paper); }
   .sheet__meta { display: flex; align-items: center; gap: 10px; }
@@ -425,7 +425,9 @@ const n = pages.length;
           if (pv >= i - 3) loadImage(i);
           leaf.style.visibility = visible ? 'visible' : 'hidden';
           if (visible) {
-            leaf.style.transform = `translateZ(${-2 * i}px) rotateX(${(smooth(f) * 178).toFixed(3)}deg)`;
+            // depth is counted from the page on top, so no page ever sinks behind the paper stack at -3px
+            const depth = Math.max(0, i - (pv - 1)) * -2;
+            leaf.style.transform = `translateZ(${depth.toFixed(3)}px) rotateX(${(smooth(f) * 178).toFixed(3)}deg)`;
             shades[i].style.opacity = (Math.sin(f * Math.PI) * 0.45).toFixed(3);
           }
         }

@@ -5,6 +5,8 @@ slug: we-fight-most-what-we-almost-are
 pillar: human
 date: 2026-10-29
 modified: 2026-10-29
+video_id: 5A8TtMapHow
+video_date: 2026-10-29
 ---
 
 The post that wound me up most this year was written by a founder bragging about a 4am alarm, a 90-hour week and a team that matches his energy. I read it twice. I drafted a reply and deleted it. I thought about it in the car. A stranger's post about his alarm clock took an hour of my day.

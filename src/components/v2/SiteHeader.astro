@@ -1,53 +1,56 @@
 ---
-// Header: the handwritten AWJ mark, the name set in type, a quiet nav.
+// Header: the handwritten AWJ mark, the name set in type, four links. It takes the colour of the room it is in.
 import { SITE } from '../../data/site';
+interface Props { tone?: 'white' | 'blue' | 'yellow' | 'black'; sticky?: boolean; }
+const { tone = 'white', sticky = false } = Astro.props;
 const path = Astro.url.pathname;
-const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+const isCurrent = (href: string) => path.startsWith(href);
+const mark = tone === 'blue' || tone === 'black' ? 'white' : 'blue';
 ---
-<header class="nb-header" transition:name="nb-header">
-  <div class="nb-shell nb-header__in">
+<header class:list={['nb-header', `nb-header--${tone}`, { 'nb-header--sticky': sticky }]} transition:name="nb-header">
+  <div class="px nb-header__in">
     <a class="nb-brand" href="/" aria-label="Andy Whyte Journal, home">
-      <img class="nb-brand__mark" src="/notebook/mark/awj-mark-ink-320.png" alt="" width="320" height="247" />
+      <img class="nb-brand__mark" src={`/notebook/mark/awj-mark-${mark}.svg`} alt="" width="52" height="40" />
       <span class="nb-brand__name">Andy Whyte</span>
     </a>
     <nav class="nb-nav" aria-label="Primary">
       {SITE.nav.map(([label, href]) => <a href={href} aria-current={isCurrent(href) ? 'page' : undefined}>{label}</a>)}
     </nav>
-    <div class="nb-header__actions">
-      <a class="btn btn--blue nb-header__cta" href="/subscribe/">Subscribe</a>
-      <details class="nb-menu">
-        <summary aria-label="Menu"><span></span><span></span></summary>
-        <nav class="nb-menu__panel" aria-label="Mobile">
-          {SITE.nav.map(([label, href]) => <a href={href}>{label}</a>)}
-          <a href="/start-here/">Start here</a>
-          <a href="/subscribe/">Subscribe</a>
-        </nav>
-      </details>
-    </div>
+    <details class="nb-menu">
+      <summary>Menu</summary>
+      <nav class="nb-menu__panel" aria-label="Mobile">
+        {SITE.nav.map(([label, href]) => <a class="nb-menu__main" href={href} aria-current={isCurrent(href) ? 'page' : undefined}>{label}</a>)}
+        <div class="nb-menu__extra">
+          {SITE.menuExtra.map(([label, href]) => <a href={href}>{label}</a>)}
+        </div>
+      </nav>
+    </details>
   </div>
 </header>
 
 <style>
-  .nb-header { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,.88); backdrop-filter: blur(10px); }
+  .nb-header { --bar: #fff; --on: var(--nb-text); position: relative; z-index: 40; background: var(--bar); color: var(--on); }
+  .nb-header--sticky { position: sticky; top: 0; }
+  .nb-header--blue { --bar: var(--nb-cover); --on: #fff; }
+  .nb-header--yellow { --bar: var(--nb-yellow); }
+  .nb-header--black { --bar: #000; --on: #fff; }
   .nb-header__in { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: var(--header-h); }
-  .nb-brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--nb-text); }
-  .nb-brand__mark { width: 46px; height: auto; }
-  .nb-brand__name { font-weight: 600; letter-spacing: -0.01em; font-size: 17px; }
-  .nb-nav { display: flex; gap: 2px; }
-  .nb-nav a { text-decoration: none; color: var(--nb-text-2); font-weight: 500; font-size: 15px; padding: 8px 12px; border-radius: 999px; }
-  .nb-nav a:hover, .nb-nav a[aria-current] { color: var(--nb-text); background: var(--nb-canvas-2); }
-  .nb-header__actions { display: flex; align-items: center; gap: 10px; }
-  .nb-menu { position: relative; display: none; }
-  .nb-menu summary { list-style: none; width: 40px; height: 40px; display: grid; place-content: center; gap: 5px; border-radius: 999px; border: 1px solid var(--nb-line); cursor: pointer; background: #fff; }
+  .nb-header a { color: inherit; text-decoration: none; }
+  .nb-brand { display: inline-flex; align-items: center; gap: 14px; min-height: 44px; }
+  .nb-brand__mark { height: 40px; width: auto; }
+  .nb-brand__name { font-weight: 600; letter-spacing: -0.01em; font-size: 19px; white-space: nowrap; }
+  .nb-nav { display: flex; gap: clamp(18px, 2.4vw, 36px); }
+  .nb-nav a { font-weight: 500; font-size: 16px; padding: 10px 0; border-bottom: 3px solid transparent; }
+  .nb-nav a:hover, .nb-nav a[aria-current] { border-bottom-color: currentColor; }
+  .nb-menu { display: none; }
+  .nb-menu summary { list-style: none; display: flex; align-items: center; min-height: 44px; padding: 0 4px; font-weight: 600; font-size: 16px; cursor: pointer; }
   .nb-menu summary::-webkit-details-marker { display: none; }
-  .nb-menu summary span { display: block; width: 16px; height: 2px; background: var(--nb-text); border-radius: 2px; }
-  .nb-menu__panel { position: absolute; right: 0; top: 48px; min-width: 230px; display: flex; flex-direction: column; background: #fff; border: 1px solid var(--nb-line); border-radius: var(--radius-ui); box-shadow: var(--shadow-page); padding: 8px; }
-  .nb-menu__panel a { text-decoration: none; color: var(--nb-text); padding: 10px 12px; border-radius: 8px; font-weight: 500; }
-  .nb-menu__panel a:hover { background: var(--nb-canvas-2); }
+  .nb-menu__panel { position: absolute; left: 0; right: 0; top: 100%; padding: 8px var(--gutter) 28px; background: var(--bar); box-shadow: 0 30px 40px -10px rgba(0,0,0,.35); }
+  .nb-menu__main { display: block; padding: 12px 0; font-size: 34px; font-weight: 600; letter-spacing: -.035em; line-height: 1.1; }
+  .nb-menu__extra { display: grid; grid-template-columns: 1fr 1fr; margin-top: 14px; }
+  .nb-menu__extra a { padding: 11px 0; font-size: 17px; font-weight: 500; }
   @media (max-width: 860px) {
     .nb-nav { display: none; }
     .nb-menu { display: block; }
-    .nb-brand__mark { width: 40px; }
   }
-  @media (max-width: 420px) { .nb-header__cta { display: none; } }
 </style>

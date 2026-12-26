@@ -14,6 +14,8 @@
 //   video_complete         — ENDED state
 //   maxim_open             — a Maxim opened in the sheet beside the journal
 //   journal_turn           — a page turned in the journal (sampled: whole turns only)
+//   deal_check_complete    — all eight letters answered (no answers and no score are sent)
+//   deal_check_copy        — the agenda was copied
 //
 // Custom event params used across events:
 //   pillar       (string)  — sales | founder | human   (page-scoped, set on Layout)
@@ -41,6 +43,8 @@ export type AnalyticsEvent =
   | 'video_complete'
   | 'maxim_open'
   | 'journal_turn'
+  | 'deal_check_complete'
+  | 'deal_check_copy'
   | 'outbound_click';
 
 export function track(event: AnalyticsEvent, params: Record<string, unknown> = {}): void {

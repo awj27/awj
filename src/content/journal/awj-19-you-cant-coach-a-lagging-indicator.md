@@ -5,6 +5,8 @@ slug: you-cant-coach-a-lagging-indicator
 pillar: sales
 date: 2026-10-29
 modified: 2026-10-29
+video_id: vHRAqxvlEU0
+video_date: 2026-11-05
 ---
 
 A one-to-one, second week of the quarter. The rep is at 38% of her number with ten weeks to go. The manager opens with the dashboard, walks through the gap, and closes with the coaching: she needs to get to 100%. She nods. He books the same meeting for next week.

@@ -7,7 +7,7 @@ const { items, eyebrow = 'Questions answered', heading = 'The things people actu
 <section class={`nb-section ${tint ? 'nb-section--tint' : ''}`} id={id} aria-labelledby={`${id}-heading`}>
   <div class="nb-shell">
     <div class="nb-section-head">
-      <p class="nb-eyebrow">{eyebrow}</p>
+      {eyebrow && <p class="nb-eyebrow">{eyebrow}</p>}
       <h2 id={`${id}-heading`}>{heading}</h2>
     </div>
     <div class="faq">

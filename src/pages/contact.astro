@@ -62,6 +62,10 @@ const topics = ['General', 'Speaking / SKO', 'Advisory', 'Press', 'Book', 'Other
       const match = Array.from(select.options).find((o) => o.value.toLowerCase().includes(want.toLowerCase()));
       if (match) select.value = match.value;
     }
+    // the sentence filled in on /speaking/ arrives as the start of the message
+    const started = sessionStorage.getItem('awj-speaking');
+    const message = form.querySelector<HTMLTextAreaElement>('textarea[name="message"]');
+    if (started && message && !message.value) { message.value = started; sessionStorage.removeItem('awj-speaking'); }
     const msg = document.getElementById('contact-msg')!;
     const btn = document.getElementById('contact-submit') as HTMLButtonElement;
     form.addEventListener('submit', async (e) => {
@@ -94,7 +98,7 @@ const topics = ['General', 'Speaking / SKO', 'Advisory', 'Press', 'Book', 'Other
   .hp { position: absolute; left: -9999px; opacity: 0; pointer-events: none; height: 0; overflow: hidden; }
   .field { display: flex; flex-direction: column; gap: 6px; }
   .field span { font-size: 13px; font-weight: 600; color: var(--nb-text-2); }
-  .field input, .field select, .field textarea { font: inherit; padding: 12px 14px; border: 1px solid var(--nb-line); border-radius: 12px; background: #fff; color: var(--nb-text); }
+  .field input, .field select, .field textarea { font: inherit; padding: 12px 14px; border: 2px solid var(--nb-text); border-radius: 0; background: #fff; color: var(--nb-text); }
   .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--nb-cover); outline-offset: 2px; }
   .form .btn { align-self: flex-start; }
   .form__msg { font-size: 14px; color: var(--nb-text-3); min-height: 1.2em; }

@@ -1,12 +1,14 @@
 ---
 import { getCollection } from 'astro:content';
 import SiteLayout from '../../layouts/SiteLayout.astro';
-import { library, pillarLabel, pillarInfo, pad2, pageFor } from '../../data/notebook-pages';
+import NotebookHero from '../../components/v2/NotebookHero.astro';
+import { library, notebookPages, pillarLabel, pillarInfo, pad2, pageFor } from '../../data/notebook-pages';
 import { SITE } from '../../data/site';
 import { entryHref, byNumber } from '../../lib/maxims';
 
 const entries = (await getCollection('journal', (e) => !e.data.draft)).sort(byNumber);
 const hrefFor = (n: number) => { const e = entries.find((x) => x.data.awj_number === n); return e ? entryHref(e) : undefined; };
+const journalPages = notebookPages.map((p) => ({ ...p, href: hrefFor(p.number) ?? '/maxims/' }));
 
 const collection = {
   '@type': 'CollectionPage',
@@ -24,43 +26,41 @@ const collection = {
   title="The AWJ Maxims: principles for sales, founding and being human"
   description="Every Maxim in Andy Whyte's journal, in order. Single-line principles on sales, founding and being human, each written in full."
   pageType="maxims-list"
+  stickyHeader
   schema={[collection]}
   breadcrumbs={[{ name: 'Maxims', href: '/maxims/' }]}
 >
-  <section class="nb-page-head">
-    <div class="nb-shell nb-page-head__in">
-      <p class="nb-eyebrow">The library</p>
-      <h1>Twenty Maxims. One line each. The thinking behind every one.</h1>
-      <p class="nb-lede">Written by hand in a blue journal, photographed, and explained. Filter by pillar or read them in order.</p>
-      <div class="filters" role="group" aria-label="Filter by pillar">
-        <button type="button" class="nb-pill is-on" data-filter="all" aria-pressed="true">All</button>
-        {(['sales', 'founder', 'human'] as const).map((p) => (
-          <button type="button" class={`nb-pill nb-pill--${p}`} data-filter={p} aria-pressed="false">{pillarLabel[p]}</button>
-        ))}
-      </div>
-    </div>
-  </section>
+  <h1 class="sr-only">The Maxims: principles for sales, founding and being human</h1>
+  <NotebookHero pages={journalPages} />
 
-  <section class="nb-section" style="padding-top:0">
+  <section class="nb-section" id="library">
     <div class="nb-shell">
+      <div class="lib-head">
+        <h2 class="xl">The library</h2>
+        <div class="filters" role="group" aria-label="Filter by pillar">
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          {(['sales', 'founder', 'human'] as const).map((p) => (
+            <button type="button" data-filter={p} aria-pressed="false">{pillarLabel[p]}</button>
+          ))}
+        </div>
+      </div>
       <ol class="wall" data-wall>
         {library.map((m) => {
           const page = pageFor(m.number);
-          const href = m.coming ? undefined : hrefFor(m.number);
           return (
-            <li class={`wall__item ${m.coming ? 'wall__item--coming' : ''}`} data-pillar={m.pillar ?? 'coming'}>
-              {href && page ? (
-                <a href={href} class="wall__card">
+            <li class="wall__item" data-pillar={m.pillar}>
+              {page ? (
+                <a href={hrefFor(m.number)} class="wall__card">
                   <div class="nb-page"><img src={page.src} alt={page.alt} loading="lazy" width="1600" height="1096" /></div>
-                  <p class="wall__meta nb-meta"><span>No. {pad2(m.number)}</span><span class={`nb-pill nb-pill--${m.pillar}`}>{pillarLabel[m.pillar!]}</span></p>
-                  <h2 class="wall__title">{m.title}</h2>
+                  <p class="wall__meta"><span>No. {pad2(m.number)}</span><span>{pillarLabel[m.pillar]}</span></p>
+                  <h3 class="wall__title">{m.title}</h3>
                 </a>
               ) : (
-                <div class="wall__card wall__card--coming">
-                  <div class="nb-page nb-page--blank"><span>No. {pad2(m.number)}</span></div>
-                  <p class="wall__meta nb-meta"><span>No. {pad2(m.number)}</span><span class="nb-pill">Coming</span></p>
-                  <h2 class="wall__title">{m.coming ? 'Being written' : m.title}</h2>
-                </div>
+                <a href={`https://www.youtube.com/watch?v=${m.film}`} target="_blank" rel="noopener" class="wall__card">
+                  <div class="nb-page wall__film"><span>Watch the film</span></div>
+                  <p class="wall__meta"><span>No. {pad2(m.number)}</span><span>Page to come</span></p>
+                  <h3 class="wall__title">{m.title}</h3>
+                </a>
               )}
             </li>
           );
@@ -72,13 +72,11 @@ const collection = {
   <section class="nb-section nb-section--tint">
     <div class="nb-shell">
       <div class="nb-section-head">
-        <p class="nb-eyebrow">Three pillars</p>
         <h2>Every Maxim belongs to one of three.</h2>
       </div>
       <div class="nb-grid nb-grid--3">
         {(['sales', 'founder', 'human'] as const).map((p) => (
           <a class="nb-card pillar-card" href={`/pillars/${p}/`}>
-            <span class={`nb-pill nb-pill--${p}`}>{pillarInfo[p].tag}</span>
             <h3>{pillarInfo[p].label}</h3>
             <p>{pillarInfo[p].description}</p>
             <span class="pillar-card__more">Read the {pillarInfo[p].label.toLowerCase()} Maxims &rarr;</span>
@@ -97,7 +95,7 @@ const collection = {
     const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
     buttons.forEach((b) => b.addEventListener('click', () => {
       const f = b.dataset.filter!;
-      buttons.forEach((x) => { x.classList.toggle('is-on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+      buttons.forEach((x) => { x.setAttribute('aria-pressed', String(x === b)); });
       wall.querySelectorAll<HTMLElement>('.wall__item').forEach((item) => { item.hidden = f !== 'all' && item.dataset.pillar !== f; });
     }));
   }
@@ -105,21 +103,20 @@ const collection = {
 </script>
 
 <style>
-  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-  .filters .nb-pill { cursor: pointer; font: inherit; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
-  .filters .nb-pill.is-on { background: var(--nb-text); color: #fff; border-color: var(--nb-text); }
+  .lib-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 36px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+  .filters button { border: 0; padding: 0 18px; min-height: 46px; font: inherit; font-weight: 600; background: #ECEBE8; color: var(--nb-text); cursor: pointer; }
+  .filters button[aria-pressed="true"] { background: var(--nb-text); color: #fff; }
   .wall { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: clamp(20px, 3vw, 36px); }
   .wall__item[hidden] { display: none; }
   .wall__card { display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: inherit; }
   .wall__card .nb-page img { object-fit: contain; background: var(--nb-paper); }
   .wall__card .nb-page { transition: transform .25s var(--ease-out), box-shadow .25s var(--ease-out); }
   a.wall__card:hover .nb-page { transform: translateY(-4px) rotate(-.4deg); box-shadow: var(--shadow-lift); }
-  .nb-page--blank { display: grid; place-items: center; color: var(--nb-text-3); font-weight: 600; letter-spacing: .04em; box-shadow: none; border: 1px dashed var(--nb-line); background: #fff; }
-  .wall__meta { display: flex; align-items: center; gap: 10px; }
-  .wall__title { font-size: clamp(17px, 1.4vw, 20px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
-  .wall__item--coming .wall__title { color: var(--nb-text-3); font-style: italic; font-weight: 500; }
+  .wall__film { display: grid; place-items: center; background: var(--nb-yellow); font-size: 24px; font-weight: 600; letter-spacing: -.02em; }
+  .wall__meta { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; font-weight: 500; margin-top: 4px; }
+  .wall__title { font-size: clamp(20px, 1.7vw, 25px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
   .pillar-card { text-decoration: none; color: inherit; }
-  .pillar-card .nb-pill { align-self: flex-start; }
   .pillar-card p { color: var(--nb-text-2); font-size: 15px; line-height: 1.5; flex: 1; }
   .pillar-card__more { font-weight: 600; font-size: 14px; color: var(--nb-ink); }
 </style>
