@@ -1,7 +1,7 @@
 ---
 // The home page opens on Andy's handwriting, written out line by line beside his portrait. "Turn the page"
 // moves to the next Maxim. He arrives serious and smiles when the pointer lands on him (after a beat on a
-// touch screen, where a tap toggles it): --smile runs from 0 to 1.
+// touch screen, where a tap toggles it): --smile runs from 0 to 1 and the whole photograph crossfades.
 import Ink from './Ink.astro';
 import { inkPages } from '../../data/ink';
 interface Props { maxims: { n: number; title: string; href: string }[]; }
@@ -53,7 +53,11 @@ const ratio = (n: number) => (inkPages[n].w / inkPages[n].h).toFixed(3);
   html:not(.js) [data-ih-next] { display: none; }
   .ih__fig { position: absolute; right: max(-1vw, calc((100% - 1640px) / 2)); bottom: -3%; height: 104%; aspect-ratio: 1600 / 1662; }
   .ih__fig img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; user-select: none; }
-  .ih__smile { opacity: var(--smile); }
+  /* a true crossfade: one photo leaves exactly as the other arrives. The outlines differ, so the serious photo must go
+     to nothing; plus-lighter adds the two so he never turns see-through halfway */
+  .ih__fig { isolation: isolate; }
+  .ih__serious { opacity: calc(1 - var(--smile)); }
+  .ih__smile { opacity: var(--smile); mix-blend-mode: plus-lighter; }
   @media (max-width: 860px) {
     .ih { --ih: 196px; }
     .ih__in { height: 800px; }
@@ -90,15 +94,15 @@ const ratio = (n: number) => (inkPages[n].w / inkPages[n].h).toFixed(3);
       track('journal_turn', { source: 'hero' });
     }, { signal });
 
-    // the smile: quick to arrive, slow to settle back
+    // the smile: quick both ways, because the two heads sit differently and a slow fade shows both faces at once
     const figure = el.querySelector<HTMLElement>('[data-ih-figure]')!;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let target = 0, smile = 0, raf = 0;
     const tick = () => {
       raf = 0;
-      smile += (target - smile) * (target > smile ? 0.14 : 0.06);
-      if (Math.abs(target - smile) < 0.003) smile = target; else raf = requestAnimationFrame(tick);
-      el.style.setProperty('--smile', smile.toFixed(3));
+      smile += (target - smile) * 0.2;
+      if (Math.abs(target - smile) < 0.01) smile = target; else raf = requestAnimationFrame(tick);
+      el.style.setProperty('--smile', (smile * smile * (3 - 2 * smile)).toFixed(3));
     };
     const aim = (v: number) => { target = v; if (!raf) raf = requestAnimationFrame(tick); };
 
