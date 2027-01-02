@@ -1,7 +1,7 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { SITE } from '../data/site';
-const lastUpdated = '26 December 2026';
+const lastUpdated = '2 January 2027';
 ---
 <SiteLayout
   title="Privacy and cookies | Andy Whyte Journal"
@@ -25,7 +25,7 @@ const lastUpdated = '26 December 2026';
         <p>Two analytics tools run on this site:</p>
         <ul>
           <li><strong>Cloudflare Web Analytics</strong>, privacy-first and cookieless. It counts pageviews and referrers in aggregate. No cookies, no fingerprinting, no personal data leaves your browser.</li>
-          <li><strong>Google Analytics 4</strong>, only if you click Accept on the cookie banner. It is used to understand which Maxims are read and how far through, how the journal is turned and opened, whether the deal check gets finished or its agenda copied, and which sign-up forms convert. Your IP is anonymised before storage. If you click Decline, or ignore the banner, it runs in cookieless mode: no cookies set, only aggregate signals retained.</li>
+          <li><strong>Google Analytics 4</strong>, only if you click Accept on the cookie banner. It is used to understand which Maxims are read and how far through, how the journal is turned and opened, whether the deal check gets finished or its agenda copied, which answers are opened on the Ask page and whether a search there finds something or a question is sent (never what you typed), and which sign-up forms convert. Your IP is anonymised before storage. If you click Decline, or ignore the banner, it runs in cookieless mode: no cookies set, only aggregate signals retained.</li>
         </ul>
 
         <h2>Newsletter</h2>
@@ -33,6 +33,9 @@ const lastUpdated = '26 December 2026';
 
         <h2>Contact form</h2>
         <p>Messages sent through the contact form reach my inbox via <a href="https://resend.com/" rel="noopener" target="_blank">Resend</a>. I only use what you send me to reply.</p>
+
+        <h2>Questions you ask me</h2>
+        <p>What you type in the search box on the <a href="/ask/">Ask page</a> stays in your browser. If you send me a question, it reaches my inbox via Resend and is kept in a private list, with your name and email if you choose to give them. I use it to decide what to answer next, and I may answer it in a film or a post without naming you. I only use your email to reply. Ask me to delete it at any time.</p>
 
         <h2>The deal check</h2>
         <p>Your answers stay in your browser. They are not sent anywhere and they are gone when you leave the page.</p>
@@ -48,7 +51,7 @@ const lastUpdated = '26 December 2026';
         <ul>
           <li>Click <strong>Decline</strong> on the cookie banner and no cookies are set.</li>
           <li>Use Google's <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener" target="_blank">opt-out browser add-on</a> for a site-wide opt-out across the web.</li>
-          <li>Email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> to request access to, correction of, or deletion of any personal data I hold, which is mainly your subscriber email if you have one.</li>
+          <li>Email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> to request access to, correction of, or deletion of any personal data I hold, which is mainly your subscriber email if you have one and any question you have sent me.</li>
         </ul>
 
         <h2>UK GDPR and PECR</h2>

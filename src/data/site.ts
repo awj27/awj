@@ -21,6 +21,7 @@ export const SITE = {
   nav: [
     ['Maxims', '/maxims/'],
     ['Deal check', '/deal-check/'],
+    ['Ask', '/ask/'],
     ['Speaking', '/speaking/'],
     ['The book', '/book/'],
   ] as [string, string][],

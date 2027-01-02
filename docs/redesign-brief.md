@@ -146,3 +146,7 @@ Andy asked how to make the site even better and picked this direction from a can
 - Fixed on the way: in the journal, every page from the third onwards was hidden behind the paper stack, and the Maxim sheet squashed the page photograph and the film.
 
 Open: Andy's edit of the Deal check wording, a print-quality file of the book cover, pages for 16 and 17, and whether to offer the Champion chapter free (suggested, not built).
+
+## Ask, 2 January 2027
+
+Andy asked for the Ask Andy prototype on the site, "but also as a place to capture questions people want me to answer". So `/ask/` does both: fourteen questions answered with his own quotes beside the films they come from, a box that finds the closest answer or film, and a form that sends him the question when there isn't one. There is no AI on the page and nothing to pay for per question. The room is paper, with the form on yellow because sending the question is the call to action.
