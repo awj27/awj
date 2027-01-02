@@ -8,7 +8,7 @@ The codebase for **andywhyte.com**. Live via Cloudflare Pages (project `awj`), s
 
 - **Astro 6**, static output. Content collections for the journal, hubs, glossary, frameworks, landing pages and editorial pages (`src/content.config.ts`).
 - **TypeScript** strict. **No frameworks**: the journal hero is CSS 3D plus a few kilobytes of vanilla script.
-- **Cloudflare Pages** hosting. **Pages Functions** for `/api/contact` (Resend) and `/api/subscribe` (the Beehiiv fallback, see Newsletter).
+- **Cloudflare Pages** hosting. **Pages Functions** for `/api/contact` (Resend) and `/api/subscribe` (the Beehiiv fallback, see Newsletter) and `/api/ask` (questions for Andy, see Ask).
 - **GitHub Actions**: `.github/workflows/deploy.yml` builds and deploys to Cloudflare Pages on every push to `main`.
 
 ## Operating mode
@@ -60,6 +60,7 @@ src/
 │   ├── [slug].astro          # hubs, landing pages and editorial pages at the root
 │   ├── maxims/, pillars/, journal/[slug].astro, journal/rss.xml.ts
 │   ├── deal-check.astro      # the eight letters scored; wording and rules in src/data/deal-check.ts, nothing leaves the browser
+│   ├── ask.astro             # answers from his films, and the form that sends Andy a question; answers in src/data/ask.ts
 │   ├── glossary/, frameworks/
 │   └── about, speaking, book, media, contact, subscribe, privacy, 404
 public/
@@ -69,7 +70,8 @@ public/
 ├── media/                    # portraits, gallery, candids, clients, icons, video, book
 ├── _redirects                # legacy WordPress URLs, 301
 ├── robots.txt, llms.txt, llms-full.txt
-functions/api/                # contact.ts (Resend), subscribe.ts (Beehiiv fallback)
+functions/api/                # contact.ts (Resend), subscribe.ts (Beehiiv fallback), ask.ts (questions)
+db/ask.sql                    # the questions table
 docs/redesign-brief.md        # the decisions
 ```
 
@@ -101,6 +103,10 @@ Numbers 16 and 17 are on film; their pages are still to be written and photograp
 
 The journal is published on Substack. Set `substackUrl` in `src/data/site.ts` to the publication address and every subscribe form will hand the email to Substack's own sign-up page. Until it is set, forms post to `/api/subscribe`, the existing Beehiiv function, so no sign-up is lost. The old Beehiiv auto-publish Action has been removed.
 
+## Ask
+
+`/ask/` has three parts. The search box matches a question to the answers and films in the visitor's browser (`src/lib/ask-search.ts`, film list in `public/ask/films.json`); nothing typed there is sent. The ready answers in `src/data/ask.ts` quote Andy word for word from film transcripts: never paraphrase inside the quotation marks, and only use films where he is certainly the one speaking (the two-host shows are not safe). The form posts to `/api/ask`, which keeps the question in the D1 database bound as `ASK_DB` (schema `db/ask.sql`) and emails it to Andy. It works with either one, so a missing binding loses nothing as long as Resend is up.
+
 ## Voice
 
 Calm authority. Direct. Instructional. British English. No em dashes, ever. Observation, principle, model, application. Capitalise defined concepts (Champion, Economic Buyer). End on a question where it fits. The `andy-whyte-writing` skill holds the full voice model; use it for any new copy.
@@ -119,7 +125,7 @@ Twenty years in sales. Founder and CEO of MEDDICC (2021). The MEDDICC book: over
 
 ## Analytics
 
-GA4 behind a consent banner (`src/components/analytics/`), Cloudflare Web Analytics optional via `PUBLIC_CF_ANALYTICS_TOKEN`. Page dimensions `pillar`, `awj_number`, `page_type` are passed through `SiteLayout` props. Events: `subscribe_submit`, `subscribe_success`, `subscribe_error`, `video_play`, `video_progress`, `video_complete`, `deal_check_complete`, `deal_check_copy` (counts only, never the answers). YouTube embeds need `id`, `data-yt-track`, `data-yt-title` and `data-yt-type` to be tracked. The privacy page describes all of it; update its `lastUpdated` when this changes.
+GA4 behind a consent banner (`src/components/analytics/`), Cloudflare Web Analytics optional via `PUBLIC_CF_ANALYTICS_TOKEN`. Page dimensions `pillar`, `awj_number`, `page_type` are passed through `SiteLayout` props. Events: `subscribe_submit`, `subscribe_success`, `subscribe_error`, `video_play`, `video_progress`, `video_complete`, `deal_check_complete`, `deal_check_copy` (counts only, never the answers), `ask_search`, `ask_open`, `ask_sent` (never the words typed). YouTube embeds need `id`, `data-yt-track`, `data-yt-title` and `data-yt-type` to be tracked. The privacy page describes all of it; update its `lastUpdated` when this changes.
 
 ## Things that bite
 

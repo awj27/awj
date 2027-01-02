@@ -16,6 +16,9 @@
 //   journal_turn           — a page turned in the journal (sampled: whole turns only)
 //   deal_check_complete    — all eight letters answered (no answers and no score are sent)
 //   deal_check_copy        — the agenda was copied
+//   ask_search             — a question typed into /ask/ (found: yes or no, never the words)
+//   ask_open               — a ready answer opened (question: its id)
+//   ask_sent               — a question sent to Andy (never the words)
 //
 // Custom event params used across events:
 //   pillar       (string)  — sales | founder | human   (page-scoped, set on Layout)
@@ -45,6 +48,9 @@ export type AnalyticsEvent =
   | 'journal_turn'
   | 'deal_check_complete'
   | 'deal_check_copy'
+  | 'ask_search'
+  | 'ask_open'
+  | 'ask_sent'
   | 'outbound_click';
 
 export function track(event: AnalyticsEvent, params: Record<string, unknown> = {}): void {
